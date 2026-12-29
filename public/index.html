@@ -1142,7 +1142,7 @@
       <!-- Tabs -->
       <div class="tab-strip" role="tablist">
         <button type="button" class="px-btn tab-btn active" data-tab="arsenal">⚔️ 道具</button>
-        <button type="button" class="px-btn tab-btn" data-tab="wardrobe">👗 衣櫃</button>
+        <button type="button" class="px-btn tab-btn" data-tab="wardrobe">🏠 裝扮傢俱</button>
         <button type="button" class="px-btn tab-btn" data-tab="workshop">📦 熱更新</button>
         <button type="button" class="px-btn tab-btn" data-tab="diary">📖 日記</button>
       </div>
@@ -3246,48 +3246,181 @@
     ctx.fillRect(280, 153, 2, 8);
     ctx.fillRect(277, 154, 3, 2);
 
-    // Upgraded Royal Sofa on Cloud Cushion
+    // Upgraded Royal Velvet Sofa (left, prominent 16-bit outlined pixel set-piece)
     if (hasFurniture('sofa')) {
+      // Dark pixel outline & backrest
+      ctx.fillStyle = '#0d0b14';
+      ctx.fillRect(24, 134, 62, 24);
+      ctx.fillRect(28, 130, 54, 4);
+      // Royal velvet backrest + tufted cushions
       ctx.fillStyle = '#9e2a5c';
-      ctx.fillRect(34, 146, 50, 12);
+      ctx.fillRect(26, 136, 58, 18);
+      ctx.fillStyle = '#d94d88';
+      ctx.fillRect(30, 132, 50, 14);
       ctx.fillStyle = '#f28cb1';
-      ctx.fillRect(36, 148, 46, 10);
+      ctx.fillRect(32, 134, 46, 8);
+      // Tufting buttons
+      ctx.fillStyle = '#9e2a5c';
+      ctx.fillRect(42, 137, 2, 2);
+      ctx.fillRect(54, 137, 2, 2);
+      ctx.fillRect(66, 137, 2, 2);
+      // Tiny golden crown crest on top center
       ctx.fillStyle = '#f5c451';
-      ctx.fillRect(34, 154, 50, 3);
+      ctx.fillRect(49, 126, 12, 4);
+      ctx.fillRect(49, 124, 2, 2);
+      ctx.fillRect(54, 123, 2, 3);
+      ctx.fillRect(59, 124, 2, 2);
+      // Plush seat cushion
+      ctx.fillStyle = '#f7a8c4';
+      ctx.fillRect(32, 146, 46, 6);
+      // Curved armrests
+      ctx.fillStyle = '#b9316a';
+      ctx.fillRect(25, 140, 7, 14);
+      ctx.fillRect(78, 140, 7, 14);
+      ctx.fillStyle = '#f28cb1';
+      ctx.fillRect(26, 140, 5, 4);
+      ctx.fillRect(79, 140, 5, 4);
+      // Gold trim & claw feet
+      ctx.fillStyle = '#f5c451';
+      ctx.fillRect(26, 153, 58, 3);
+      ctx.fillRect(28, 156, 4, 3);
+      ctx.fillRect(78, 156, 4, 3);
     }
-    // Rainbow Cat Tree (right side)
+
+    // Rainbow Cat Tree Tower (right side, tall multi-tier 16-bit landmark)
     if (hasFurniture('cat_tree')) {
-      ctx.fillStyle = '#a3674c';
-      ctx.fillRect(236, 120, 6, 38);
+      // Base platform with outline
+      ctx.fillStyle = '#0d0b14';
+      ctx.fillRect(216, 152, 46, 8);
+      ctx.fillStyle = '#a98bff';
+      ctx.fillRect(218, 154, 42, 4);
+      // Sisal-wrapped main trunk & side post
+      ctx.fillStyle = '#0d0b14';
+      ctx.fillRect(234, 108, 10, 46);
+      ctx.fillStyle = '#c98e49';
+      ctx.fillRect(236, 110, 6, 44);
+      ctx.fillStyle = '#e8b878';
+      for (let ry = 114; ry < 152; ry += 6) ctx.fillRect(236, ry, 6, 2);
+      // Lower Mint step (left)
+      ctx.fillStyle = '#0d0b14';
+      ctx.fillRect(214, 136, 26, 8);
+      ctx.fillStyle = '#6be0a6';
+      ctx.fillRect(216, 138, 22, 4);
+      // Mid Pink perch (right)
+      ctx.fillStyle = '#0d0b14';
+      ctx.fillRect(238, 124, 28, 8);
       ctx.fillStyle = '#f28cb1';
-      ctx.fillRect(224, 134, 28, 5);
+      ctx.fillRect(240, 126, 24, 4);
+      // Top Sky-Blue platform + Cozy Golden Cat Condo
+      ctx.fillStyle = '#0d0b14';
+      ctx.fillRect(220, 108, 38, 7);
       ctx.fillStyle = '#7ec8e3';
-      ctx.fillRect(226, 118, 26, 5);
+      ctx.fillRect(222, 110, 34, 3);
+      // Condo house box
+      ctx.fillStyle = '#0d0b14';
+      ctx.fillRect(226, 92, 26, 18);
       ctx.fillStyle = '#f5c451';
-      ctx.fillRect(234, 112, 10, 6);
+      ctx.fillRect(228, 94, 22, 14);
+      // Cat ear roof accents
+      ctx.fillStyle = '#0d0b14';
+      ctx.fillRect(227, 88, 6, 4);
+      ctx.fillRect(245, 88, 6, 4);
+      ctx.fillStyle = '#f28cb1';
+      ctx.fillRect(229, 90, 3, 3);
+      ctx.fillRect(246, 90, 3, 3);
+      // Dark arched condo doorway
+      ctx.fillStyle = '#1f1a38';
+      ctx.fillRect(235, 99, 8, 9);
+      ctx.fillRect(237, 97, 4, 2);
+      // Swinging dangling toy pom-pom
+      const swing = Math.round(Math.sin(runtime.t * 4) * 3);
+      ctx.fillStyle = '#fff6b0';
+      ctx.fillRect(256, 132, 1, 7);
+      ctx.fillStyle = '#f5c451';
+      ctx.fillRect(254 + swing, 139, 5, 5);
+      ctx.fillStyle = '#fff6b0';
+      ctx.fillRect(255 + swing, 140, 2, 2);
     }
-    // Golden Fish Fountain (center-right)
+
+    // Golden Fish Fountain (center-right, ornate two-tier animated pixel fountain)
     if (hasFurniture('fountain')) {
-      ctx.fillStyle = '#d4a33b';
-      ctx.fillRect(166, 148, 24, 10);
-      ctx.fillStyle = '#fff6b0';
-      ctx.fillRect(172, 140, 12, 8);
-      const spY = Math.round(Math.sin(runtime.t * 8) * 3);
-      ctx.fillStyle = '#7ec8e3';
-      ctx.fillRect(176, 130 + spY, 4, 10 - spY);
-      ctx.fillRect(170, 134 - spY, 4, 4);
-      ctx.fillRect(182, 134 - spY, 4, 4);
-    }
-    // Heaven Star Lantern (left-top hanging)
-    if (hasFurniture('lantern')) {
+      // Wide bottom stone-gold basin
+      ctx.fillStyle = '#0d0b14';
+      ctx.fillRect(154, 144, 42, 15);
       ctx.fillStyle = '#b9821d';
-      ctx.fillRect(18, 86, 2, 24);
-      ctx.fillStyle = 'rgba(245, 196, 81, 0.25)';
-      ctx.fillRect(10, 104, 18, 18);
+      ctx.fillRect(156, 146, 38, 11);
       ctx.fillStyle = '#f5c451';
-      ctx.fillRect(14, 108, 10, 10);
+      ctx.fillRect(156, 146, 38, 4);
+      // Shimmering water pool in lower basin
+      ctx.fillStyle = '#48b5e0';
+      ctx.fillRect(160, 145, 30, 3);
+      ctx.fillStyle = '#a6ecff';
+      const shimmerX = Math.round((runtime.t * 14) % 20);
+      ctx.fillRect(162 + shimmerX, 145, 5, 2);
+      // Center pedestal + upper golden bowl
+      ctx.fillStyle = '#0d0b14';
+      ctx.fillRect(168, 132, 14, 14);
+      ctx.fillStyle = '#d4a33b';
+      ctx.fillRect(170, 134, 10, 12);
+      ctx.fillStyle = '#0d0b14';
+      ctx.fillRect(163, 129, 24, 7);
+      ctx.fillStyle = '#f5c451';
+      ctx.fillRect(165, 131, 20, 4);
       ctx.fillStyle = '#fff6b0';
-      ctx.fillRect(16, 110, 6, 6);
+      ctx.fillRect(167, 131, 16, 2);
+      // Golden Fish statue spout at peak
+      ctx.fillStyle = '#0d0b14';
+      ctx.fillRect(170, 121, 10, 9);
+      ctx.fillStyle = '#ffd166';
+      ctx.fillRect(172, 123, 6, 6);
+      // Animated dual arching water jets + splashes
+      const sp = Math.round(Math.sin(runtime.t * 9) * 2);
+      ctx.fillStyle = '#7ec8e3';
+      ctx.fillRect(174, 113 + sp, 3, 9 - sp);
+      ctx.fillRect(167, 116 - sp, 6, 3);
+      ctx.fillRect(178, 116 - sp, 6, 3);
+      ctx.fillRect(163, 120 + sp, 3, 10);
+      ctx.fillRect(184, 120 + sp, 3, 10);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(174, 113 + sp, 2, 2);
+      ctx.fillRect(163, 129, 3, 2);
+      ctx.fillRect(184, 129, 3, 2);
+    }
+
+    // Pair of Hanging Heaven Star Lanterns (left & right, bobbing with warm glow & tassels)
+    if (hasFurniture('lantern')) {
+      const lanterns = [20, 286];
+      lanterns.forEach((lx, idx) => {
+        const bob = Math.round(Math.sin(runtime.t * 2.6 + idx * 1.8) * 2);
+        const ly = 86 + bob;
+        // Hanging gold chain
+        ctx.fillStyle = '#b9821d';
+        ctx.fillRect(lx + 7, 56, 2, ly - 56);
+        // Lantern outline
+        ctx.fillStyle = '#0d0b14';
+        ctx.fillRect(lx + 1, ly, 14, 18);
+        // Gold top & bottom caps
+        ctx.fillStyle = '#b9821d';
+        ctx.fillRect(lx + 3, ly + 1, 10, 3);
+        ctx.fillRect(lx + 3, ly + 14, 10, 3);
+        // Warm glowing amber-gold body
+        ctx.fillStyle = '#f5c451';
+        ctx.fillRect(lx + 3, ly + 4, 10, 10);
+        ctx.fillStyle = '#fff6b0';
+        ctx.fillRect(lx + 5, ly + 6, 6, 6);
+        // Swaying crimson-gold tassel
+        const sway = Math.round(Math.sin(runtime.t * 3.5 + idx) * 1.5);
+        ctx.fillStyle = '#f26d7d';
+        ctx.fillRect(lx + 7 + sway, ly + 18, 2, 7);
+        ctx.fillStyle = '#f5c451';
+        ctx.fillRect(lx + 7 + sway, ly + 18, 2, 2);
+        // Twinkling 2x2 starlight sparkles around lantern (no flat box!)
+        const tw = (Math.floor(runtime.t * 4 + idx * 2) % 2) === 0;
+        ctx.fillStyle = tw ? '#fff6b0' : '#f5c451';
+        ctx.fillRect(lx - 4, ly + 5, 2, 2);
+        ctx.fillRect(lx + 18, ly + 10, 2, 2);
+        if (tw) ctx.fillRect(lx + 6, ly - 4, 2, 2);
+      });
     }
 
     // Floating Fish Gift Balloon in sky (clickable!)
@@ -4134,22 +4267,26 @@
     let qMat = Math.floor(runtime.t * 8) % 2 === 0 ? QITOU_FRAME_1 : QITOU_FRAME_2;
     if (fq.state === 'hurt' || fq.state === 'ko' || fq.state === 'stunned') qMat = QITOU_HIT;
     const qt = getQitouTier();
-    if (qt.tier === 2) {
-      ctx.fillStyle = 'rgba(255, 59, 92, 0.25)';
-      ctx.fillRect(Math.round(fq.x) - 2, Math.round(fq.y) - 2, 42, 42);
-    }
-    drawSprite(qMat, QITOU_PAL, fq.x, fq.y, 2, true);
+    const qPal = qt.tier === 2
+      ? Object.assign({}, QITOU_PAL, { E: '#ff2a4b', R: '#ffd166' })
+      : QITOU_PAL;
+    drawSprite(qMat, qPal, fq.x, fq.y, 2, true);
     if (qt.tier === 1) {
-      // Cardboard Armor Helmet on Qitou!
+      // Cardboard Armor Helmet aligned between flipped Devon Rex ears
       ctx.fillStyle = '#c98e49';
-      ctx.fillRect(Math.round(fq.x) + 8, Math.round(fq.y) + 4, 22, 6);
+      ctx.fillRect(Math.round(fq.x) + 14, Math.round(fq.y) + 6, 20, 6);
       ctx.fillStyle = '#6e4519';
-      ctx.fillRect(Math.round(fq.x) + 8, Math.round(fq.y) + 8, 22, 2);
+      ctx.fillRect(Math.round(fq.x) + 14, Math.round(fq.y) + 10, 20, 2);
     } else if (qt.tier === 2) {
-      // Glowing Red Boss Eyes!
-      ctx.fillStyle = '#ff2a4b';
-      ctx.fillRect(Math.round(fq.x) + 12, Math.round(fq.y) + 14, 4, 2);
-      ctx.fillRect(Math.round(fq.x) + 20, Math.round(fq.y) + 14, 4, 2);
+      // Subtle 16-bit crimson rage sparks around Qitou (no box overlay)
+      const t = runtime.t;
+      for (let i = 0; i < 3; i++) {
+        const phase = (t * 2.2 + i * 0.37) % 1;
+        const sx = Math.round(fq.x + 12 + i * 10 + Math.sin(t * 5 + i * 2) * 2);
+        const sy = Math.round(fq.y + 24 - phase * 22);
+        ctx.fillStyle = i === 1 ? '#ffd166' : '#ff3b5c';
+        ctx.fillRect(sx, sy, 2, 2);
+      }
     }
 
     // Telegraph "!" Danger Marker above Qitou so player knows when to Block or Shoryuken!
@@ -4932,7 +5069,7 @@
     if (!Array.isArray(merged.items) || merged.items.length === 0) merged.items = base.items;
     if (!Array.isArray(merged.equipped)) merged.equipped = base.equipped;
     if (!Array.isArray(merged.ownedHats)) merged.ownedHats = base.ownedHats;
-    if (!Array.isArray(merged.furniture)) merged.furniture = base.furniture;
+    if (!Array.isArray(merged.ownedFurniture)) merged.ownedFurniture = base.ownedFurniture;
     if (!Array.isArray(merged.achievements)) merged.achievements = base.achievements;
     if (!Array.isArray(merged.diary)) merged.diary = base.diary;
     if (typeof merged.bgmOn !== 'boolean') merged.bgmOn = base.bgmOn;
@@ -4952,7 +5089,7 @@
           const remoteTs = Number(remote.lastSeenAt || remote.serverUpdatedAt || 0);
           const localTs = Number(state.lastSeenAt || 0);
           const localFresh = (state.day <= 1 && state.repels === 0 && state.fish === 120);
-          const remoteHasProgress = (remote.day > 1 || remote.repels > 0 || remote.fish !== 120 || (remote.furniture && remote.furniture.length > 0));
+          const remoteHasProgress = (remote.day > 1 || remote.repels > 0 || remote.fish !== 120 || (remote.ownedFurniture && remote.ownedFurniture.length > 0));
           if (remoteTs > localTs || (localFresh && remoteHasProgress)) {
             state = mergeLoadedState(remote);
             try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
