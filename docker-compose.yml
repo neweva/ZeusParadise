@@ -1,11 +1,10 @@
 services:
   zeus-paradise:
     image: ghcr.io/neweva/zeusparadise:latest
-    build: .
     container_name: zeus-paradise
     restart: unless-stopped
     ports:
-      - "${ZEUS_PORT:-8088}:80"
+      - "${ZEUS_PORT:-3001}:3001"
     volumes:
-      # 掛載外部道具檔：在 VPS 修改 data/items.json 後重新整理網頁即可熱更新反柒頭道具，無需重建映像
-      - ./data/items.json:/usr/share/nginx/html/data/items.json:ro
+      # 掛載整個目錄（非單一檔案）：首次啟動會自動在 ./zeus-data/items.json 生成預設道具檔，方便隨時熱更新
+      - ./zeus-data:/usr/share/nginx/html/data
