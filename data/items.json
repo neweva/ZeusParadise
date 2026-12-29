@@ -1,0 +1,34 @@
+{
+  "patchVersion": "v1.1",
+  "patchNote": "VPS 初始擴充包：新增「天堂凍乾砲台」與「彩虹毛球結界」對抗柒頭！",
+  "items": [
+    {
+      "id": "freeze_dried_cannon",
+      "name": "天堂凍乾大砲",
+      "icon": "🍗",
+      "effect": "punch",
+      "desc": "連發香脆雞肉凍乾把柒頭砸得暈頭轉向，順便讓宙斯偷吃一口！",
+      "taunt": "唔好再用凍乾掟我啦…等等好似幾香喎！",
+      "basePower": 58,
+      "cooldown": 2.3,
+      "cost": 0,
+      "unlocked": true,
+      "auto": false,
+      "hotUpdate": true
+    },
+    {
+      "id": "rainbow_bell_trap",
+      "name": "彩虹鈴鐺震懾波",
+      "icon": "🔔",
+      "effect": "lightning",
+      "desc": "清脆的天堂鈴鐺音波，專門針對德文貓超大耳朵造成雙倍驚嚇！",
+      "taunt": "我對大耳仔好震呀！快啲停手！",
+      "basePower": 68,
+      "cooldown": 2.7,
+      "cost": 95,
+      "unlocked": false,
+      "auto": true,
+      "hotUpdate": true
+    }
+  ]
+}

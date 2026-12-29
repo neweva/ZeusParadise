@@ -1,0 +1,4507 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>宙斯的天堂日常：反擊柒頭！— 16-Bit 口袋寵物</title>
+<style>
+  :root {
+    --bg-deep: #151226;
+    --bg-panel: #1f1a38;
+    --bg-card: #282148;
+    --bg-well: #110e21;
+    --border-dim: #3a3161;
+    --border-hi: #5e5096;
+    --shadow-px: #090712;
+    --text-main: #efeaf8;
+    --text-muted: #a49bc6;
+    --gold: #f5c451;
+    --gold-dark: #b9821d;
+    --sky: #7ec8e3;
+    --mint: #6be0a6;
+    --pink: #f28cb1;
+    --danger: #f26d7d;
+    --purple-hi: #a98bff;
+    --font-px: ui-monospace, "SF Mono", "Cascadia Mono", "Menlo", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    min-height: 100%;
+    background-color: var(--bg-deep);
+    background-image:
+      radial-gradient(rgba(169, 139, 255, 0.08) 1px, transparent 1px),
+      radial-gradient(rgba(245, 196, 81, 0.05) 1px, transparent 1px);
+    background-size: 24px 24px, 48px 48px;
+    background-position: 0 0, 12px 12px;
+    color: var(--text-main);
+    font-family: var(--font-px);
+    font-size: 13px;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  /* Subtle CRT scanline texture */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 3px,
+      rgba(0, 0, 0, 0.07) 4px
+    );
+    z-index: 90;
+  }
+
+  .app-shell {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Crisp 16-bit pixel beveled panel */
+  .px-panel {
+    background: var(--bg-panel);
+    border: 2px solid var(--border-dim);
+    box-shadow:
+      inset 2px 2px 0 rgba(255, 255, 255, 0.06),
+      inset -2px -2px 0 rgba(0, 0, 0, 0.35),
+      4px 4px 0 var(--shadow-px);
+  }
+
+  .px-well {
+    background: var(--bg-well);
+    border: 2px solid var(--border-dim);
+    box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.55);
+  }
+
+  /* Top Bar */
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    background: var(--bg-card);
+    border: 2px solid var(--gold);
+    display: grid;
+    place-items: center;
+    box-shadow: 2px 2px 0 var(--shadow-px);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--gold);
+    text-shadow: 2px 2px 0 var(--shadow-px);
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .top-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill-stat {
+    background: var(--bg-well);
+    border: 2px solid var(--border-dim);
+    padding: 4px 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  .pill-stat .val { color: var(--gold); }
+  .pill-stat.defeat .val { color: var(--mint); }
+  .pill-stat.day .val { color: var(--sky); }
+
+  .top-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Pixel Buttons */
+  .px-btn {
+    appearance: none;
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 2px solid var(--border-hi);
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow:
+      inset 2px 2px 0 rgba(255, 255, 255, 0.08),
+      inset -2px -2px 0 rgba(0, 0, 0, 0.35),
+      2px 2px 0 var(--shadow-px);
+    transition: transform 0.06s steps(2), background-color 0.12s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    user-select: none;
+  }
+
+  .px-btn:hover:not(:disabled) {
+    background: #352c5e;
+    border-color: var(--gold);
+  }
+
+  .px-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.45);
+  }
+
+  .px-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .px-btn.gold {
+    background: #4e3b17;
+    border-color: var(--gold);
+    color: #fff4d4;
+  }
+  .px-btn.gold:hover:not(:disabled) { background: #664d1d; }
+
+  .px-btn.danger {
+    background: #4b1d2c;
+    border-color: var(--danger);
+    color: #ffe2e6;
+  }
+  .px-btn.danger:hover:not(:disabled) { background: #64253a; }
+
+  .px-btn.mint {
+    background: #174435;
+    border-color: var(--mint);
+    color: #dffef0;
+  }
+  .px-btn.mint:hover:not(:disabled) { background: #1e5945; }
+
+  .px-btn.sm { padding: 4px 8px; font-size: 11px; }
+
+  /* Main Layout */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Viewport Panel */
+  .stage-panel {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .canvas-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10.5;
+    background: #120f24;
+    border: 3px solid var(--border-hi);
+    box-shadow:
+      inset 0 0 0 2px #090712,
+      3px 3px 0 var(--shadow-px);
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  #gameCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* Canvas HUD overlays */
+  .canvas-hud-top {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .hud-tag {
+    background: rgba(17, 14, 33, 0.82);
+    border: 2px solid var(--border-hi);
+    padding: 3px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-main);
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65);
+  }
+
+  .hud-tag.alert {
+    border-color: var(--danger);
+    color: #ffd0d6;
+    background: rgba(75, 22, 38, 0.92);
+    animation: pxBlink 0.65s steps(2) infinite;
+  }
+
+  @keyframes pxBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.65; }
+  }
+
+  .threat-meter-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .threat-bar {
+    width: 112px;
+    height: 10px;
+    background: #120e21;
+    border: 2px solid var(--border-hi);
+    padding: 1px;
+  }
+
+  .threat-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--gold), var(--danger));
+    transition: width 0.25s linear;
+  }
+
+  .speech-overlay {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    max-width: 58%;
+    background: rgba(17, 14, 33, 0.94);
+    border: 2px solid var(--gold);
+    color: #f5f2eb;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.7);
+    display: none;
+    z-index: 4;
+  }
+  .speech-overlay.qitou {
+    border-color: var(--danger);
+    color: #ffe2e6;
+  }
+
+  .tap-hint {
+    position: absolute;
+    bottom: 6px;
+    right: 8px;
+    font-size: 10px;
+    color: rgba(239, 234, 248, 0.72);
+    background: rgba(17, 14, 33, 0.68);
+    padding: 2px 6px;
+    border: 1px solid rgba(94, 80, 150, 0.6);
+    pointer-events: none;
+  }
+
+  /* Action Bar */
+  .action-section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.4px;
+  }
+
+  .care-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  @media (max-width: 460px) {
+    .care-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .care-btn {
+    padding: 8px 6px;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 52px;
+  }
+
+  .care-btn .sub {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  /* Street Fighter Arcade Control Panel (shown during Qitou battle) */
+  .sf-pad {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    background: #231433;
+    border: 2px solid var(--gold);
+    box-shadow: inset 2px 2px 0 rgba(245, 196, 81, 0.14);
+  }
+  .sf-pad.active { display: flex; }
+
+  .sf-row-move {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.35fr;
+    gap: 6px;
+  }
+
+  .sf-row-moves {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  @media (max-width: 520px) {
+    .sf-row-moves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .sf-btn.super {
+    background: #3d2c10;
+    border-color: var(--gold-dark);
+    color: #ffe9a8;
+  }
+  .sf-btn.super.ready {
+    background: #6b4b12;
+    border-color: #fff6b0;
+    color: #ffffff;
+    animation: pxBlink 0.7s steps(2) infinite;
+  }
+
+  .sf-btn {
+    padding: 9px 6px;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 54px;
+    text-align: center;
+  }
+
+  .sf-btn .sf-key {
+    font-size: 9px;
+    color: var(--gold);
+    opacity: 0.9;
+  }
+
+  .sf-btn .sf-sub {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .sf-btn.hadou { background: #16324f; border-color: var(--sky); color: #e2f7ff; }
+  .sf-btn.hadou:hover:not(:disabled) { background: #1f446b; }
+
+  .sf-btn.shoryu { background: #52241a; border-color: #ff8c42; color: #ffeedd; }
+  .sf-btn.shoryu:hover:not(:disabled) { background: #6b2f21; }
+
+  .sf-btn.tatsu { background: #2c1e54; border-color: var(--purple-hi); color: #efe6ff; }
+  .sf-btn.tatsu:hover:not(:disabled) { background: #3b2870; }
+
+  .sf-btn.guard { background: #1a3d33; border-color: var(--mint); color: #e2fff4; }
+  .sf-btn.guard.holding { background: #286653; border-color: #ffffff; transform: translate(1px, 1px); }
+
+  /* Battle Hotbar */
+  .battle-bar {
+    padding: 8px;
+    background: #1b132b;
+    border: 2px solid var(--border-dim);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .battle-bar.active-raid {
+    border-color: var(--danger);
+    background: #2b1528;
+  }
+
+  .hotbar-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  @media (max-width: 520px) {
+    .hotbar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .weapon-slot {
+    position: relative;
+    padding: 7px 6px;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 60px;
+    text-align: center;
+  }
+
+  .weapon-slot .keycap {
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    font-size: 9px;
+    color: var(--gold);
+    opacity: 0.85;
+  }
+
+  .weapon-slot .w-icon { font-size: 16px; line-height: 1.1; }
+  .weapon-slot .w-name { font-size: 11px; line-height: 1.2; }
+  .weapon-slot .w-meta { font-size: 10px; color: var(--sky); font-weight: 600; }
+
+  /* Right Side Panel */
+  .side-panel {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Zeus Stats Box */
+  .stats-box {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .zeus-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 2px dashed var(--border-dim);
+    padding-bottom: 7px;
+  }
+
+  .zeus-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+
+  .zeus-breed {
+    font-size: 11px;
+    color: var(--sky);
+  }
+
+  .level-chip {
+    background: var(--bg-card);
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: 74px 1fr 38px;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  .stat-label { color: var(--text-muted); font-weight: 700; }
+  .stat-num { text-align: right; font-weight: 700; color: var(--text-main); }
+
+  /* Pixel-segmented bar */
+  .px-bar {
+    height: 12px;
+    background: #0c0918;
+    border: 2px solid var(--border-dim);
+    padding: 1px;
+    position: relative;
+  }
+
+  .px-bar-fill {
+    height: 100%;
+    transition: width 0.2s steps(10);
+    background-image: repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 6px,
+      rgba(9, 7, 18, 0.45) 6px,
+      rgba(9, 7, 18, 0.45) 8px
+    );
+  }
+
+  .fill-hunger { background-color: var(--gold); }
+  .fill-mood { background-color: var(--pink); }
+  .fill-energy { background-color: var(--sky); }
+  .fill-fluff { background-color: var(--mint); }
+
+  /* Tabs */
+  .tab-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+  .wardrobe-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .wardrobe-card {
+    background: var(--bg-well);
+    border: 2px solid var(--border-dim);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .wardrobe-card.worn { border-color: var(--gold); background: #261f3d; }
+  .badge-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+  .ach-badge {
+    font-size: 10px;
+    padding: 3px 6px;
+    background: var(--bg-well);
+    border: 1px solid var(--border-dim);
+    color: var(--text-muted);
+    opacity: 0.55;
+  }
+  .ach-badge.unlocked {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: #2b2242;
+    opacity: 1;
+  }
+  .story-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .story-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 7px;
+    background: #17122b;
+    border: 1px solid var(--border-dim);
+    font-size: 11px;
+  }
+  .story-row.unlocked { border-color: var(--gold-dark); color: var(--text-main); }
+  .story-row.locked { opacity: 0.6; color: var(--text-muted); }
+  .story-dialog {
+    background: var(--bg-well);
+    border: 2px solid var(--border-hi);
+    padding: 10px;
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .story-speaker {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--gold);
+  }
+  .adv-pulse {
+    border-color: var(--gold) !important;
+    box-shadow: 0 0 0 2px rgba(245, 196, 81, 0.35), 2px 2px 0 var(--shadow-px);
+    animation: pxBlink 0.9s steps(2) infinite;
+  }
+  /* Cloud Fishing Mini-Game Bar */
+  .fish-track {
+    position: relative;
+    height: 26px;
+    background: #0d0a1c;
+    border: 2px solid var(--border-hi);
+    overflow: hidden;
+  }
+  .fish-zone-good {
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 28%; width: 44%;
+    background: rgba(126, 200, 227, 0.28);
+    border-left: 2px solid var(--sky);
+    border-right: 2px solid var(--sky);
+  }
+  .fish-zone-gold {
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 44%; width: 12%;
+    background: rgba(245, 196, 81, 0.45);
+    border-left: 2px solid var(--gold);
+    border-right: 2px solid var(--gold);
+  }
+  .fish-cursor {
+    position: absolute;
+    top: 1px; bottom: 1px;
+    width: 10px;
+    left: 0%;
+    transform: translateX(-50%);
+    background: #fff6b0;
+    border: 2px solid #f26d7d;
+  }
+  .event-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .tab-btn {
+    padding: 7px 6px;
+    font-size: 11px;
+    background: var(--bg-well);
+    border: 2px solid var(--border-dim);
+    color: var(--text-muted);
+  }
+
+  .tab-btn.active {
+    background: var(--bg-card);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .tab-content {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 410px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .tab-content.active { display: flex; }
+
+  /* Arsenal Item Card */
+  .item-card {
+    background: var(--bg-well);
+    border: 2px solid var(--border-dim);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .item-card.equipped { border-color: var(--mint); }
+  .item-card.custom-item { border-color: var(--purple-hi); }
+
+  .item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .item-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 800;
+    font-size: 12px;
+  }
+
+  .item-tag {
+    font-size: 10px;
+    padding: 1px 5px;
+    border: 1px solid var(--border-hi);
+    color: var(--sky);
+    background: var(--bg-card);
+  }
+
+  .item-tag.lv { color: var(--gold); border-color: var(--gold-dark); }
+
+  .item-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .item-power {
+    font-size: 11px;
+    color: var(--mint);
+    font-weight: 700;
+  }
+
+  /* Custom Item Workshop Form */
+  .workshop-box {
+    background: var(--bg-well);
+    border: 2px solid var(--purple-hi);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .form-row label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .px-input, .px-select {
+    background: #1a1530;
+    border: 2px solid var(--border-hi);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 12px;
+    padding: 6px 8px;
+    outline: none;
+    width: 100%;
+  }
+
+  .px-input:focus, .px-select:focus {
+    border-color: var(--gold);
+  }
+
+  .form-two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .patch-note {
+    background: var(--bg-well);
+    border: 2px solid var(--border-dim);
+    padding: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .patch-note strong { color: var(--gold); }
+
+  /* Diary Log */
+  .diary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .diary-entry {
+    background: var(--bg-well);
+    border-left: 3px solid var(--border-hi);
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+
+  .diary-entry.raid { border-left-color: var(--danger); }
+  .diary-entry.win { border-left-color: var(--mint); }
+  .diary-entry.patch { border-left-color: var(--purple-hi); }
+  .diary-entry .time { color: var(--text-muted); font-size: 10px; margin-right: 6px; }
+
+  /* Modal & Toast */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(9, 7, 18, 0.78);
+    display: none;
+    place-items: center;
+    padding: 16px;
+    z-index: 120;
+  }
+
+  .modal-backdrop.open { display: grid; }
+
+  .modal-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .modal-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--gold);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .toast-wrap {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 150;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: none;
+    width: min(92vw, 380px);
+  }
+
+  .toast {
+    background: var(--bg-card);
+    border: 2px solid var(--gold);
+    color: var(--text-main);
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 4px 4px 0 var(--shadow-px);
+  }
+
+  .toast.danger { border-color: var(--danger); background: #3e1928; }
+  .toast.mint { border-color: var(--mint); background: #163b2f; }
+
+  /* Custom thin pixel scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg-well); }
+  ::-webkit-scrollbar-thumb { background: var(--border-hi); border: 1px solid var(--bg-well); }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Header Bar -->
+  <header class="px-panel top-bar">
+    <div class="brand-wrap">
+      <div class="brand-badge" aria-hidden="true">
+        <!-- Mini 8-bit Zeus SVG Emblem -->
+        <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges">
+          <rect x="4" y="0" width="4" height="1" fill="#f5c451"/>
+          <rect x="2" y="2" width="2" height="2" fill="#7c90b2"/>
+          <rect x="8" y="2" width="2" height="2" fill="#7c90b2"/>
+          <rect x="2" y="4" width="8" height="6" fill="#7c90b2"/>
+          <rect x="5" y="5" width="2" height="5" fill="#f4f1ea"/>
+          <rect x="3" y="7" width="6" height="3" fill="#f4f1ea"/>
+          <rect x="3" y="6" width="1" height="1" fill="#f5c451"/>
+          <rect x="8" y="6" width="1" height="1" fill="#f5c451"/>
+          <rect x="5" y="8" width="2" height="1" fill="#f28cb1"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">✦ 宙斯的天堂日常：反擊柒頭！</div>
+        <div class="brand-sub">16-Bit 口袋寵物 • Docker / VPS 道具熱更新版</div>
+      </div>
+    </div>
+
+    <div class="top-stats">
+      <div class="pill-stat day">☁️ 天堂第 <span class="val" id="uiDay">1</span> 天</div>
+      <div class="pill-stat">🐟 小魚乾 <span class="val" id="uiFish">120</span></div>
+      <div class="pill-stat defeat">⚡ 擊退柒頭 <span class="val" id="uiRepels">0</span></div>
+    </div>
+
+    <div class="top-controls">
+      <button type="button" class="px-btn sm" id="btnSkyToggle" title="切換日夜時段（自動循環）">🌙 星空</button>
+      <button type="button" class="px-btn sm" id="btnWeatherToggle" title="切換天堂天氣">☁️ 晴朗</button>
+      <button type="button" class="px-btn sm" id="btnSoundToggle" title="音效開關">🔊 音效</button>
+      <button type="button" class="px-btn sm" id="btnSaveModal" title="存檔與部署資訊">💾 存檔</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-grid">
+    <!-- Left Column: 16-bit Canvas & Action Controls -->
+    <section class="px-panel stage-panel">
+      <div class="canvas-frame" id="canvasFrame" title="點擊宙斯可以摸摸頭喔！">
+        <canvas id="gameCanvas" width="320" height="210"></canvas>
+
+        <div class="canvas-hud-top">
+          <div class="hud-tag" id="uiStateTag">😇 宙斯正在雲朵散步</div>
+          <div class="threat-meter-wrap">
+            <div class="hud-tag" id="uiThreatTag">👀 柒頭潛伏度 0%</div>
+            <div class="threat-bar"><div class="threat-fill" id="uiThreatFill"></div></div>
+          </div>
+        </div>
+        <div class="speech-overlay" id="zeusSpeechEl"></div>
+        <div class="speech-overlay qitou" id="qitouSpeechEl"></div>
+        <div class="tap-hint" id="uiTapHint">點擊宙斯摸頭 • 柒頭來襲自動切換街霸模式</div>
+      </div>
+
+      <!-- Street Fighter Battle Controls (Auto-switches on Qitou Raid) -->
+      <div class="sf-pad" id="sfPad">
+        <div class="action-section-title">
+          <span style="color:var(--gold);">🕹️ 街霸格鬥模式：攻防指令（點擊或鍵盤 A/D/S + J/K/L）</span>
+          <span id="uiSfHint" style="color:var(--sky);">抓準時機防禦或升龍對空！</span>
+        </div>
+        <div class="sf-row-move">
+          <button type="button" class="px-btn sf-btn" id="btnSfLeft">
+            <span>◀ 後退</span>
+            <span class="sf-sub">鍵盤 A / ←</span>
+          </button>
+          <button type="button" class="px-btn sf-btn" id="btnSfRight">
+            <span>▶ 前進</span>
+            <span class="sf-sub">鍵盤 D / →</span>
+          </button>
+          <button type="button" class="px-btn sf-btn guard" id="btnSfBlock">
+            <span>🛡️ 舉爪防禦</span>
+            <span class="sf-sub">按住 / S 格擋反擊</span>
+          </button>
+        </div>
+        <div class="sf-row-moves">
+          <button type="button" class="px-btn sf-btn hadou" id="btnSfHadou">
+            <span>🔵 波動拳</span>
+            <span class="sf-sub">J • 遠程氣功波</span>
+          </button>
+          <button type="button" class="px-btn sf-btn shoryu" id="btnSfShoryu">
+            <span>🔥 升龍拳</span>
+            <span class="sf-sub">K • 無敵對空擊飛</span>
+          </button>
+          <button type="button" class="px-btn sf-btn tatsu" id="btnSfTatsu">
+            <span>🌀 旋風腳</span>
+            <span class="sf-sub">L • 短腿三連踢</span>
+          </button>
+          <button type="button" class="px-btn sf-btn super" id="btnSfSuper" disabled>
+            <span>🌟 天神超必殺</span>
+            <span class="sf-sub" id="uiSuperSub">U • 集氣 40%</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Daily Care Buttons -->
+      <div id="careSection">
+        <div class="action-section-title" style="margin-bottom:6px;">
+          <span>☁️ 天堂日常照顧</span>
+          <span id="uiAutoDefenseLabel" style="color:var(--mint);">🛡️ 自動防禦：待機中</span>
+        </div>
+        <div class="care-grid">
+          <button type="button" class="px-btn care-btn gold" id="btnFeed">
+            <span>🐟 餵食罐罐</span>
+            <span class="sub">飽食+24 • 免費雲朵糧</span>
+          </button>
+          <button type="button" class="px-btn care-btn" id="btnPet">
+            <span>✋ 摸摸短腿</span>
+            <span class="sub">心情+18 • 魚乾+6</span>
+          </button>
+          <button type="button" class="px-btn care-btn" id="btnPlay">
+            <span>🧶 逗貓跳跳</span>
+            <span class="sub">心情+25 • 魚乾+15</span>
+          </button>
+          <button type="button" class="px-btn care-btn" id="btnNap">
+            <span>☁️ 雲朵午睡</span>
+            <span class="sub">體力+35 • 恢復狀態</span>
+          </button>
+          <button type="button" class="px-btn care-btn" id="btnGroom">
+            <span>✨ 擦亮光環</span>
+            <span class="sub">威嚴+28 • 魚乾+10</span>
+          </button>
+          <button type="button" class="px-btn care-btn mint" id="btnFishing">
+            <span>🎣 雲端釣魚</span>
+            <span class="sub">小遊戲賺黃金魚乾</span>
+          </button>
+          <button type="button" class="px-btn care-btn" id="btnAdventure" style="border-color:var(--purple-hi);">
+            <span>🎲 天堂奇遇</span>
+            <span class="sub">隨機趣味事件！</span>
+          </button>
+          <button type="button" class="px-btn care-btn danger" id="btnSummonQitou">
+            <span>😈 召喚柒頭</span>
+            <span class="sub">街霸攻防對決！</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Anti-Qitou Equipped Hotbar -->
+      <div class="battle-bar" id="battleBar">
+        <div class="action-section-title">
+          <span id="uiBattleTitle">⚔️ 已裝備的反柒頭道具（平時可試射 / 柒頭來襲時點擊反擊）</span>
+          <span id="uiQitouHpText" style="color:var(--danger); display:none;">柒頭囂張值：100/100</span>
+        </div>
+        <div class="hotbar-grid" id="hotbarGrid"></div>
+      </div>
+    </section>
+
+    <!-- Right Column: Zeus Status + Arsenal / Patch Workshop / Diary -->
+    <aside class="px-panel side-panel">
+      <div class="px-well stats-box">
+        <div class="zeus-header">
+          <div>
+            <div class="zeus-name">👑 宙斯 (Zeus)</div>
+            <div class="zeus-breed">英國短毛・藍白曼基康公貓 ♂</div>
+          </div>
+          <div class="level-chip" id="uiLevelChip">LV.1 天堂萌主</div>
+        </div>
+
+        <div class="stat-row">
+          <span class="stat-label">🐟 飽食度</span>
+          <div class="px-bar"><div class="px-bar-fill fill-hunger" id="barHunger" style="width:82%"></div></div>
+          <span class="stat-num" id="numHunger">82</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">💖 心情值</span>
+          <div class="px-bar"><div class="px-bar-fill fill-mood" id="barMood" style="width:88%"></div></div>
+          <span class="stat-num" id="numMood">88</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">⚡ 體力值</span>
+          <div class="px-bar"><div class="px-bar-fill fill-energy" id="barEnergy" style="width:90%"></div></div>
+          <span class="stat-num" id="numEnergy">90</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">✨ 光環威嚴</span>
+          <div class="px-bar"><div class="px-bar-fill fill-fluff" id="barFluff" style="width:85%"></div></div>
+          <span class="stat-num" id="numFluff">85</span>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tab-strip" role="tablist">
+        <button type="button" class="px-btn tab-btn active" data-tab="arsenal">⚔️ 道具</button>
+        <button type="button" class="px-btn tab-btn" data-tab="wardrobe">👗 衣櫃</button>
+        <button type="button" class="px-btn tab-btn" data-tab="workshop">📦 熱更新</button>
+        <button type="button" class="px-btn tab-btn" data-tab="diary">📖 日記</button>
+      </div>
+
+      <!-- Tab 1: Arsenal -->
+      <div class="tab-content active" id="tab-arsenal"></div>
+
+      <!-- Tab 1.5: Zeus Wardrobe -->
+      <div class="tab-content" id="tab-wardrobe">
+        <div class="patch-note">
+          <strong>👗 宙斯的天堂造型衣櫃</strong><br>
+          穿戴後會即時顯示在宙斯的 16-Bit 像素角色上（日常與街霸對決都有效），還附帶專屬增益！
+        </div>
+        <div class="wardrobe-grid" id="wardrobeGrid"></div>
+      </div>
+
+      <!-- Tab 2: Patch & Custom Item Workshop -->
+      <div class="tab-content" id="tab-workshop">
+        <div class="patch-note">
+          <strong>🐳 VPS 道具熱更新預覽（Patch <span id="uiPatchVer">v1.0</span>）</strong><br>
+          正式版部署到 VPS 後，你可以直接修改 <code>items.json</code> 隨時推送新道具給宙斯對付柒頭！現在就能在下方即時研發一個新道具試玩：
+        </div>
+
+        <form class="workshop-box" id="customItemForm">
+          <div class="form-row">
+            <label for="ciName">新道具名稱</label>
+            <input class="px-input" id="ciName" type="text" maxlength="16" placeholder="例如：黃金鹹魚平底鍋" required>
+          </div>
+          <div class="form-two">
+            <div class="form-row">
+              <label for="ciIcon">道具圖示</label>
+              <select class="px-select" id="ciIcon">
+                <option value="🍳">🍳 平底鍋</option>
+                <option value="🌩️">🌩️ 天神雷雲</option>
+                <option value="💦">💦 高壓水槍</option>
+                <option value="📦">📦 神秘紙箱</option>
+                <option value="🌿">🌿 貓薄荷彈</option>
+                <option value="🥊">🥊 短腿重拳</option>
+                <option value="🔴">🔴 雷射紅點</option>
+                <option value="🎺">🎺 天堂號角</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="ciEffect">像素特效類型</label>
+              <select class="px-select" id="ciEffect">
+                <option value="lightning">⚡ 宙斯天雷</option>
+                <option value="water">💧 噴水衝擊</option>
+                <option value="box">📦 紙箱封印</option>
+                <option value="catnip">🌿 貓薄荷煙霧</option>
+                <option value="punch">🥊 短腿無影拳</option>
+                <option value="laser">🔴 雷射誘敵</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="ciTaunt">擊退柒頭時的專屬台詞</label>
+            <input class="px-input" id="ciTaunt" type="text" maxlength="28" placeholder="例如：哎呀！平底鍋好痛，我走啦！">
+          </div>
+          <button type="submit" class="px-btn mint">🚀 立即熱更新並加入道具庫（免費預覽）</button>
+        </form>
+
+        <div class="patch-note">
+          <strong>📜 已套用道具補丁紀錄</strong>
+          <div id="patchHistoryList" style="margin-top:4px; display:flex; flex-direction:column; gap:3px;">
+            <div>• v1.0 基礎包：雷神小魚乾、噴水雲朵砲、紙箱陷阱等 8 款反柒頭道具</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Story, Diary & Achievements -->
+      <div class="tab-content" id="tab-diary">
+        <div class="patch-note">
+          <strong>📜 天堂主線故事 (<span id="uiStoryCount">1/5</span>)</strong>
+          <div class="story-list" id="storyList"></div>
+        </div>
+        <div class="patch-note">
+          <strong>🏆 天堂成就徽章 (<span id="uiAchCount">0/6</span>)</strong>
+          <div class="badge-strip" id="achStrip" style="margin-top:6px;"></div>
+        </div>
+        <div class="diary-list" id="diaryList"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- Save / Export Modal -->
+<div class="modal-backdrop" id="saveModal" aria-hidden="true">
+  <div class="px-panel modal-card">
+    <div class="modal-title">
+      <span>💾 存檔與 VPS 部署預覽</span>
+      <button type="button" class="px-btn sm" id="btnCloseModal">✕</button>
+    </div>
+    <p style="font-size:12px; color:var(--text-muted);">
+      目前進度會自動保存在瀏覽器本地端。正式版可使用 <code>docker compose up -d</code> 部署到你的 VPS，並將存檔與「反柒頭道具清單」掛載為獨立 JSON 方便隨時熱更新。
+    </p>
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      <button type="button" class="px-btn gold" id="btnExportJson">📋 複製存檔 JSON</button>
+      <button type="button" class="px-btn danger" id="btnResetGame">🔄 重置遊戲進度</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cloud Fishing Mini-Game Modal -->
+<div class="modal-backdrop" id="fishModal" aria-hidden="true">
+  <div class="px-panel modal-card">
+    <div class="modal-title">
+      <span>🎣 雲端釣小魚乾小遊戲</span>
+      <button type="button" class="px-btn sm" id="btnCloseFish">✕</button>
+    </div>
+    <p style="font-size:12px; color:var(--text-muted);">
+      等浮標滑進中間<strong style="color:var(--gold);">黃金區</strong>或<strong style="color:var(--sky);">藍雲區</strong>時按下收竿（或空白鍵），幫宙斯釣頂級魚乾！
+    </p>
+    <div class="fish-track">
+      <div class="fish-zone-good"></div>
+      <div class="fish-zone-gold"></div>
+      <div class="fish-cursor" id="fishCursor"></div>
+    </div>
+    <div id="fishResultText" style="font-size:12px; color:var(--gold); text-align:center; min-height:20px;">
+      準備好就按「收竿」！
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="px-btn gold" id="btnReelFish" style="flex:1;">🎣 收竿！（Space）</button>
+      <button type="button" class="px-btn" id="btnAgainFish">🔄 再釣一次</button>
+    </div>
+  </div>
+</div>
+
+<!-- Heaven Random Adventure Event Modal -->
+<div class="modal-backdrop" id="eventModal" aria-hidden="true">
+  <div class="px-panel modal-card">
+    <div class="modal-title">
+      <span id="evTitle">🎲 天堂奇遇</span>
+      <button type="button" class="px-btn sm" id="btnCloseEvent">✕</button>
+    </div>
+    <p id="evDesc" style="font-size:12px; color:var(--text-main); line-height:1.55;"></p>
+    <div class="event-choices" id="evChoices"></div>
+  </div>
+</div>
+
+<!-- Story Chapter Cutscene Modal -->
+<div class="modal-backdrop" id="storyModal" aria-hidden="true">
+  <div class="px-panel modal-card">
+    <div class="modal-title">
+      <span id="storyModalTitle">📜 第一章：彩虹橋的初遇</span>
+      <button type="button" class="px-btn sm" id="btnCloseStory">✕</button>
+    </div>
+    <div class="story-dialog" id="storyModalBody"></div>
+    <button type="button" class="px-btn gold" id="btnStoryClaim">✨ 繼續天堂日常</button>
+  </div>
+</div>
+
+<!-- Toast Notifications -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  // =========================================================================
+  // 1. 16-BIT PIXEL SPRITE MATRICES (Hand-crafted for Zeus & Qitou)
+  // =========================================================================
+  // Zeus: British Shorthair Blue & White Bicolor Munchkin Male Cat (with Angel Halo!)
+  // Palette codes:
+  // . = transparent, B = blue-grey (#788eb2), D = dark blue-grey (#516382),
+  // L = light blue-grey (#9db2d1), W = crisp white (#f5f2eb), S = soft shadow white (#d8d4e0),
+  // Y = amber eye (#f5b942), K = dark pupil/outline (#1e1930), P = pink nose/ear (#f29bb4),
+  // H = halo gold (#ffe066), G = halo bright (#fff7b2)
+  const ZEUS_PAL = {
+    'B': '#788eb2', 'D': '#516382', 'L': '#9db2d1',
+    'W': '#f5f2eb', 'S': '#d5d0de', 'Y': '#f5b942',
+    'K': '#1c172e', 'P': '#f29bb4', 'H': '#f5c451', 'G': '#fff6b0'
+  };
+
+  // 20x19 Zeus Idle Frame 1 (Chubby round Brit face, blue-grey cap + white V blaze, SHORT Munchkin legs!)
+  const ZEUS_IDLE_1 = [
+    '......HHHHHH........',
+    '.....HGGGGGGH.......',
+    '......HHHHHH........',
+    '....DD......DD......',
+    '...DBPD....DPBD.....',
+    '...DBBDDDDDDBBD.....',
+    '..DDBBBBBBBBBBDD....',
+    '..DBBBLWBBWLBBBD....',
+    '..DBBKYWBBWYKBBD....',
+    '..DBBWWWPPWWWBBD....',
+    '..DWWWWWKKWWWWWD....',
+    '...DWWWWWWWWWWD.....',
+    '..DDBBWWWWWWBBDD....',
+    '.DBBBWWWWWWWWBBBD.DD',
+    '.DBBBWWWWWWWWBBBDDB.',
+    '.DBBBWWWWWWWWBBBBBD.',
+    '..DDWWWWWWWWWWDDDD..',
+    '...DWWDD..DDWWD.....',
+    '...DDDD....DDDD.....'
+  ];
+
+  // Zeus Walk Frame 2 (Stubby Munchkin legs alternating!)
+  const ZEUS_WALK_2 = [
+    '......HHHHHH........',
+    '.....HGGGGGGH.......',
+    '......HHHHHH........',
+    '....DD......DD......',
+    '...DBPD....DPBD.....',
+    '...DBBDDDDDDBBD.....',
+    '..DDBBBBBBBBBBDD....',
+    '..DBBBLWBBWLBBBD....',
+    '..DBBKYWBBWYKBBD....',
+    '..DBBWWWPPWWWBBD....',
+    '..DWWWWWKKWWWWWD....',
+    '...DWWWWWWWWWWD.....',
+    '..DDBBWWWWWWBBDD..DD',
+    '.DBBBWWWWWWWWBBBDDB.',
+    '.DBBBWWWWWWWWBBBBBD.',
+    '.DBBBWWWWWWWWBBDDD..',
+    '..DDWWWWWWWWWWDD....',
+    '....DWWDD.DDWWD.....',
+    '....DDDD...DDDD.....'
+  ];
+
+  // Zeus Happy / Petted (^ ^ eyes, rosy cheeks)
+  const ZEUS_HAPPY = [
+    '.....HHHHHHHH.......',
+    '....HGGGGGGGGH......',
+    '.....HHHHHHHH.......',
+    '....DD......DD......',
+    '...DBPD....DPBD.....',
+    '...DBBDDDDDDBBD.....',
+    '..DDBBBBBBBBBBDD....',
+    '..DBBBLWBBWLBBBD....',
+    '..DBBKWWBBWWKBBD....',
+    '..DBPWWWPPWWWPBD....',
+    '..DWWWWWKKWWWWWD....',
+    '...DWWWWWWWWWWD.....',
+    '..DDBBWWWWWWBBDD.DD.',
+    '.DBBBWWWWWWWWBBBDB..',
+    '.DBBBWWWWWWWWBBBBD..',
+    '.DBBBWWWWWWWWBBDD...',
+    '..DDWWWWWWWWWWDD....',
+    '...DWWDD..DDWWD.....',
+    '...DDDD....DDDD.....'
+  ];
+
+  // Zeus Fierce / Counter-Attack!
+  const ZEUS_ATTACK = [
+    '....HHHHHHHHHH......',
+    '...HGGGGGGGGGGH.....',
+    '....HHHHHHHHHH......',
+    '....DD......DD......',
+    '...DBPD....DPBD.....',
+    '...DBBDDDDDDBBD.....',
+    '..DDBBBBBBBBBBDD....',
+    '..DBBKWWBBWWKBBD....',
+    '..DBBKYWBBWYKBBD....',
+    '..DBBWWWPPWWWBBD....',
+    '..DWWWWWPPWWWWWD....',
+    '...DWWWWWWWWWWD.....',
+    '.DDDBBWWWWWWBBDDD...',
+    'DWWBBWWWWWWWWBBWWD..',
+    '.DDBBWWWWWWWWBBDD...',
+    '..DBBWWWWWWWWBBDD...',
+    '..DDWWWWWWWWWWDD....',
+    '...DWWDD..DDWWD.....',
+    '...DDDD....DDDD.....'
+  ];
+
+  // Zeus Sleeping (Curled blue-white loaf)
+  const ZEUS_SLEEP = [
+    '....................',
+    '......HHHHHH........',
+    '.....HGGGGGGH.......',
+    '....................',
+    '....................',
+    '....................',
+    '....................',
+    '.....DD....DD.......',
+    '....DBBDDDDBBD......',
+    '...DBBBBBBBBBBD.....',
+    '..DBBBWWWWWWBBBD....',
+    '..DBBKWWWWWWKBBD....',
+    '.DBBBWWWPPWWWBBBD...',
+    '.DBBBWWWWWWWWBBBD...',
+    '.DBBWWWWWWWWWWBBD...',
+    '.DWWWWWWWWWWWWWWD...',
+    '..DDDDDDDDDDDDDD....',
+    '....................',
+    '....................'
+  ];
+
+  // Qitou: Annoying Black & White Devon Rex Male Cat!
+  // Huge pointy bat-like ears, skinny goblin-ish silhouette, curly black/white cow patches, mischievous green eyes!
+  const QITOU_PAL = {
+    'K': '#181524', 'C': '#2f2b40', 'W': '#f0edf5',
+    'S': '#c8c3d6', 'E': '#9dff4a', 'R': '#ff5c77',
+    'P': '#e08ca6', 'D': '#0d0b14'
+  };
+
+  const QITOU_FRAME_1 = [
+    'DD............DD....',
+    'DKD..........DKD....',
+    'DKPD........DPKD....',
+    'DKPPD......DPPKD....',
+    '.DKPPDDDDDDPPKD.....',
+    '..DKKKWWWWKKKD......',
+    '..DKKWWWWWWKKD......',
+    '...DKKEWWEEKD.......',
+    '...DKWWPPWWKD.......',
+    '....DWWKKWWD........',
+    '.....DWWWWD.........',
+    '....DKKWWKKD....DD..',
+    '...DKKWWWWKKD..DKD..',
+    '...DKKWWWWKKD..DKD..',
+    '....DWWKKWWD..DKD...',
+    '....DWWKKWWDDDKD....',
+    '....DWW..WWDDDD.....',
+    '....DKK..KKD........',
+    '....DDD..DDD........'
+  ];
+
+  const QITOU_FRAME_2 = [
+    'DD............DD....',
+    'DKD..........DKD....',
+    'DKPD........DPKD....',
+    'DKPPD......DPPKD....',
+    '.DKPPDDDDDDPPKD.....',
+    '..DKKKWWWWKKKD......',
+    '..DKKWWWWWWKKD......',
+    '...DKREWWERKD.......',
+    '...DKWWPPWWKD.......',
+    '....DWWKKWWD........',
+    '.....DWWWWD.........',
+    '....DKKWWKKD.....DD.',
+    '...DKKWWWWKKD...DKD.',
+    '...DKKWWWWKKD..DKD..',
+    '....DWWKKWWD..DKD...',
+    '....DWWKKWWDDDKD....',
+    '...DWW....WWDD......',
+    '...DKK....KKD.......',
+    '...DDD....DDD.......'
+  ];
+
+  const QITOU_HIT = [
+    '..DD........DD......',
+    '..DKD......DKD......',
+    '.DKPPDDDDDDPPKD.....',
+    '..DKKKWWWWKKKD......',
+    '..DKRWWWWWWKRD......',
+    '...DKWEWWEWKD.......',
+    '...DKWWPPWWKD.......',
+    '....DWWPPWWD........',
+    '...DDWWWWWWDD.......',
+    '..DKKWWWWWWKKD......',
+    '...DKKWWWWKKD...DD..',
+    '....DWWKKWWD...DKD..',
+    '...DWW....WWD.DKD...',
+    '..DKK......KKDDD....',
+    '..DDD......DDD......',
+    '....................',
+    '....................',
+    '....................',
+    '....................'
+  ];
+
+  // =========================================================================
+  // 2. ANTI-QITOU SPECIAL ARSENAL (Extensible Data Model for VPS Hot-Updates)
+  // =========================================================================
+  const DEFAULT_ITEMS = [
+    {
+      id: 'mjolnir_fish',
+      name: '雷神小魚乾飛彈',
+      icon: '⚡',
+      effect: 'lightning',
+      desc: '宙斯召喚天堂閃電烤魚，把柒頭電成炸毛爆炸頭！',
+      taunt: '滋滋滋——我的捲毛變爆炸頭啦！',
+      basePower: 38,
+      cooldown: 2.2,
+      cost: 0,
+      unlocked: true,
+      equipped: true,
+      level: 1,
+      auto: false,
+      custom: false
+    },
+    {
+      id: 'water_cloud',
+      name: '自動噴水雲朵砲',
+      icon: '💦',
+      effect: 'water',
+      desc: '德文貓最怕沾水！精準水柱把柒頭直接沖下雲端。',
+      taunt: '救命呀！全身濕透好冷呀！',
+      basePower: 32,
+      cooldown: 1.8,
+      cost: 0,
+      unlocked: true,
+      equipped: true,
+      level: 1,
+      auto: true,
+      custom: false
+    },
+    {
+      id: 'mega_box',
+      name: '超大紙箱封印陷阱',
+      icon: '📦',
+      effect: 'box',
+      desc: '貓咪無法抗拒的神秘紙箱，把柒頭打包寄回凡間。',
+      taunt: '喂！誰放紙箱在這裡？出不去啦！',
+      basePower: 46,
+      cooldown: 3.0,
+      cost: 60,
+      unlocked: true,
+      equipped: true,
+      level: 1,
+      auto: false,
+      custom: false
+    },
+    {
+      id: 'munchkin_punch',
+      name: '短腿無影連環拳套',
+      icon: '🥊',
+      effect: 'punch',
+      desc: '雖然是曼基康小短腿，但每秒出拳十次，萌拳破防！',
+      taunt: '為什麼短腿仔出拳這麼快！？',
+      basePower: 42,
+      cooldown: 2.0,
+      cost: 80,
+      unlocked: true,
+      equipped: true,
+      level: 1,
+      auto: false,
+      custom: false
+    },
+    {
+      id: 'catnip_bomb',
+      name: '貓薄荷迷幻煙霧彈',
+      icon: '🌿',
+      effect: 'catnip',
+      desc: '釋放天堂頂級貓薄荷，讓柒頭原地翻肚打滾忘記欺負宙斯。',
+      taunt: '嘻嘻…這朵雲怎麼會飛…不打了…',
+      basePower: 55,
+      cooldown: 2.8,
+      cost: 110,
+      unlocked: false,
+      equipped: false,
+      level: 1,
+      auto: false,
+      custom: false
+    },
+    {
+      id: 'laser_decoy',
+      name: '雷射紅點誘導儀',
+      icon: '🔴',
+      effect: 'laser',
+      desc: '往遠處雲朵打出紅點，騙柒頭自己追著衝出畫面！',
+      taunt: '紅點點別跑！等我抓——哎呀掉下去了！',
+      basePower: 62,
+      cooldown: 2.6,
+      cost: 150,
+      unlocked: false,
+      equipped: false,
+      level: 1,
+      auto: true,
+      custom: false
+    },
+    {
+      id: 'vacuum_shield',
+      name: '黃金吸塵器結界',
+      icon: '🌪️',
+      effect: 'water',
+      desc: '啟動轟鳴吸塵器光環，嚇得柒頭大耳朵貼平秒速撤退。',
+      taunt: '是吸塵器怪獸呀！！快點逃命！',
+      basePower: 75,
+      cooldown: 3.2,
+      cost: 220,
+      unlocked: false,
+      equipped: false,
+      level: 1,
+      auto: true,
+      custom: false
+    },
+    {
+      id: 'zeus_cape',
+      name: '宙斯神威雷電披風',
+      icon: '👑',
+      effect: 'lightning',
+      desc: 'SSR 天堂聖器！召喚彩虹天雷清場，順便額外掉落雙倍小魚乾。',
+      taunt: '宙斯大佬我錯了！以後不敢再欺負你啦！',
+      basePower: 95,
+      cooldown: 3.5,
+      cost: 320,
+      unlocked: false,
+      equipped: false,
+      level: 1,
+      auto: true,
+      custom: false
+    }
+  ];
+
+  const QITOU_TAUNTS = [
+    '短腿仔，這條小魚乾歸我啦！',
+    '嘿嘿，柒頭大爺又來欺負你啦！',
+    '我這對德文大耳朵才最威風！',
+    '你的雲朵窩看起來超好睡耶！',
+    '別跑呀藍白胖仔，過來單挑！'
+  ];
+
+  const COSMETICS = [
+    { id: 'halo', name: '經典天使光環', icon: '😇', cost: 0, perk: '天堂標配，散發柔和聖光' },
+    { id: 'headband', name: '街霸紅頭帶', icon: '🥋', cost: 80, perk: '波動拳與升龍拳威力 +20%' },
+    { id: 'shades', name: '酷炫像素墨鏡', icon: '🕶️', cost: 110, perk: '擊退柒頭額外獲得 +15 小魚乾' },
+    { id: 'crown', name: '黃金貓皇冠', icon: '👑', cost: 160, perk: '摸短腿獲得小魚乾雙倍' },
+    { id: 'wings', name: '軟萌雲朵小翅膀', icon: '🪽', cost: 140, perk: '逗貓跳跳體力消耗減半' },
+    { id: 'ribbon', name: '粉紅蝴蝶結', icon: '🎀', cost: 90, perk: '所有互動心情回復 +25%' }
+  ];
+
+  const ACHIEVEMENTS = [
+    { id: 'first_ko', name: '初戰告捷', icon: '🥊', desc: '首次擊退柒頭' },
+    { id: 'perfect_ko', name: '街霸完勝王', icon: '🌟', desc: '滿血 PERFECT 擊敗柒頭' },
+    { id: 'super_cast', name: '天神波動炮', icon: '⚡', desc: '施放超必殺技' },
+    { id: 'inventor', name: '道具發明家', icon: '📦', desc: '熱更新研發自訂道具' },
+    { id: 'angler', name: '雲端釣魚王', icon: '🎣', desc: '釣到黃金大鮭魚' },
+    { id: 'fashion', name: '時尚貓皇', icon: '👗', desc: '解鎖 2 件以上宙斯裝扮' }
+  ];
+
+  const TIME_PHASES = [
+    { id: 'dawn', label: '🌅 晨曦', sky: ['#252850', '#3d3e73', '#6b5382', '#a86f86', '#d99b84'], cloudMain: '#f2dbe0', cloudShade: '#c29db0', floorTop: '#f5e7eb', floorMid: '#d7c2d4', floorLow: '#a38db0', showStars: false, sunY: 118, moon: false },
+    { id: 'day', label: '☀️ 晴空', sky: ['#264270', '#356096', '#4d82b5', '#73a5cc', '#a4c7de'], cloudMain: '#eff4fa', cloudShade: '#c0cfe0', floorTop: '#f3f7fc', floorMid: '#d2deed', floorLow: '#a3b6cf', showStars: false, sunY: 46, moon: false },
+    { id: 'sunset', label: '🌇 晚霞', sky: ['#1f1a40', '#3d2559', '#6e3463', '#a64d5e', '#d67c5c'], cloudMain: '#e8b3a5', cloudShade: '#a36775', floorTop: '#e3b8b8', floorMid: '#b5849c', floorLow: '#7d5678', showStars: true, sunY: 126, moon: false },
+    { id: 'night', label: '🌙 星空', sky: ['#15112a', '#1e183c', '#2b2254', '#3b2d68', '#4c3878'], cloudMain: '#4c4178', cloudShade: '#342b59', floorTop: '#645799', floorMid: '#4f437e', floorLow: '#3a3161', showStars: true, sunY: -40, moon: true }
+  ];
+
+  const WEATHERS = [
+    { id: 'clear', label: '☁️ 晴朗', buff: '微風徐徐，適合在雲朵散步' },
+    { id: 'rain', label: '🌦️ 細雨', buff: '柒頭怕水！潛伏速度減半、水柱道具威力+20%' },
+    { id: 'meteor', label: '🌠 流星雨', buff: '許願星夜！摸頭與釣魚額外 +10 小魚乾' },
+    { id: 'snow', label: '🌈 星砂雪', buff: '毛毛更蓬鬆！光環威嚴與心情自動緩慢回復' }
+  ];
+
+  const STORY_CHAPTERS = [
+    {
+      id: 'ch1',
+      title: '第一章：彩虹橋的初遇',
+      condText: '抵達貓咪天堂',
+      check: () => true,
+      lines: [
+        { who: 'Narrator', text: '微風輕拂彩虹橋，一隻圓滾滾的藍白英短曼基康公貓「宙斯」邁著可愛的小短腿，頭頂亮起金色天使光環。' },
+        { who: '👑 宙斯', text: '「哇！這裡的雲朵軟綿綿的，還有吃不完的鮭魚罐罐！我一定要過最悠閒的天堂日常～」' },
+        { who: '😈 柒頭（遠方偷窺）', text: '「嘿嘿，來了隻短腿肥藍白？我這隻黑白德文大爺可不會讓你太清閒喔！」' }
+      ]
+    },
+    {
+      id: 'ch2',
+      title: '第二章：短腿武聖的覺醒',
+      condText: '首次擊退柒頭',
+      check: () => state.repels >= 1,
+      lines: [
+        { who: 'Narrator', text: '擊退柒頭後，宙斯在雲端古廟角落撿到一本發光的《天堂貓拳秘笈》，封面寫著「腿短重心穩，升龍更兇猛」。' },
+        { who: '👑 宙斯', text: '「原來曼基康短腿反而是練街霸波動拳和升龍拳的奇才！以後柒頭再來，就請他吃連招！」' },
+        { who: 'Narrator', text: '同時，天堂工匠也答應隨時幫宙斯熱更新新的特別道具對抗柒頭。' }
+      ]
+    },
+    {
+      id: 'ch3',
+      title: '第三章：流星雨下的秘密',
+      condText: '擊退柒頭 3 次 或 達到第 3 天',
+      check: () => state.repels >= 3 || state.day >= 3,
+      lines: [
+        { who: 'Narrator', text: '某個流星劃過天際的夜晚，宙斯發現柒頭躲在雲朵後面，羨慕地盯著自己圓呼呼的藍白毛與閃亮光環。' },
+        { who: '😈 柒頭', text: '「哼！別誤會！我才不是羨慕你的雲朵窩跟短腿很受歡迎……只是覺得欺負你很好玩而已！」' },
+        { who: '👑 宙斯', text: '「嘴硬的德文大耳朵！想要一起曬太陽就直說嘛，不過偷我小魚乾還是照打不誤喔！」' }
+      ]
+    },
+    {
+      id: 'ch4',
+      title: '第四章：德文大耳的總攻',
+      condText: '擊退柒頭 5 次 或 任一道具達 Lv.3',
+      check: () => state.repels >= 5 || state.items.some(i => i.level >= 3),
+      lines: [
+        { who: 'Narrator', text: '不服輸的柒頭集結了毛球彈與紙箱戰術，擺出全力姿態向宙斯的天堂領地發起挑戰！' },
+        { who: '👑 宙斯', text: '「裝備好我的反擊道具、戴上造型，讓全天堂見識一下天神雷鳴波動炮的威力吧！」' }
+      ]
+    },
+    {
+      id: 'ch5',
+      title: '第五章：雲端守護神與冤家日常',
+      condText: '擊退柒頭 8 次 或 解鎖 3 枚成就',
+      check: () => state.repels >= 8 || state.achievements.length >= 3,
+      lines: [
+        { who: 'Narrator', text: '經過無數次爆笑的街霸交鋒，宙斯正式獲封「貓咪天堂守護神」，而柒頭成了每天準時報到的最佳陪練員。' },
+        { who: '👑 宙斯', text: '「我最愛瑤瑤💗💗！有溫暖的雲朵、閃亮的星星、瑤瑤的思念，還有偶爾來挨揍的柒頭——天堂的每一天都超幸福！」' }
+      ]
+    }
+  ];
+
+  const HEAVEN_EVENTS = [
+    {
+      title: '🎰 雲朵自動販賣機',
+      desc: '宙斯在彩虹橋旁發現一台閃閃發亮的「天使貓販賣機」，上面寫著：投 20 條小魚乾，保證掉出驚喜！',
+      choices: [
+        {
+          label: '投 20 小魚乾抽大獎！',
+          run() {
+            if (state.fish < 20) return { msg: '小魚乾不夠 20 條，宙斯只好流口水離開…', type: '' };
+            state.fish -= 20;
+            const r = Math.random();
+            if (r < 0.55) {
+              state.fish += 65;
+              return { msg: '🎉 噹噹噹！掉出「黃金鮪魚大禮包」，獲得 65 條小魚乾！', type: 'mint' };
+            } else if (r < 0.85) {
+              state.stats.mood = clamp(state.stats.mood + 30, 0, 100);
+              state.stats.hunger = clamp(state.stats.hunger + 30, 0, 100);
+              return { msg: '🍰 掉出限定雲朵布丁！宙斯飽食與心情大幅上升！', type: 'mint' };
+            } else {
+              state.fish += 30;
+              return { msg: '📦 掉出一張「柒頭醜照貼紙」並退回 30 小魚乾，宙斯笑到打滾！', type: 'mint' };
+            }
+          }
+        },
+        {
+          label: '用曼基康小短腿拍拍機身',
+          run() {
+            state.fish += 12;
+            return { msg: '🪙 機身居然震出別人忘記拿的 12 條小魚乾！賺到啦！', type: 'mint' };
+          }
+        }
+      ]
+    },
+    {
+      title: '📦 柒頭的偽裝快遞',
+      desc: '雲朵門口出現一個寫著「免費特級鮭魚」的紙箱，但縫隙裡偷偷露出兩隻尖尖的黑白德文貓大耳朵！',
+      choices: [
+        {
+          label: '趁機用膠帶封箱寄回凡間！',
+          run() {
+            state.fish += 28;
+            state.stats.fluff = clamp(state.stats.fluff + 15, 0, 100);
+            runtime.threat = Math.max(0, runtime.threat - 35);
+            return { msg: '📮 成功把柒頭打包寄走！柒頭潛伏度大幅下降，獲得 28 小魚乾！', type: 'mint' };
+          }
+        },
+        {
+          label: '直接對紙箱來一發波動拳！',
+          run() {
+            state.fish += 22;
+            state.stats.mood = clamp(state.stats.mood + 20, 0, 100);
+            return { msg: '🔵 轟！紙箱炸成紙屑，柒頭黑著臉逃跑並掉了 22 條小魚乾！', type: 'mint' };
+          }
+        }
+      ]
+    },
+    {
+      title: '🏅 天堂短腿跳高大賽',
+      desc: '天使貓咪們正在舉辦跳高比賽，評審笑問宙斯：「曼基康小短腿跳得過雲朵欄杆嗎？」',
+      choices: [
+        {
+          label: '全力助跑＋光環微微浮空作弊！',
+          run() {
+            state.fish += 40;
+            gainXp(22);
+            return { msg: '🏆 宙斯優雅飛越最高欄杆奪冠！獎金 40 條小魚乾！', type: 'mint' };
+          }
+        },
+        {
+          label: '原地翻肚賣萌讓評審直接給滿分',
+          run() {
+            state.stats.mood = 100;
+            state.fish += 25;
+            return { msg: '💖 全場評審融化了！獲得「最萌藍白獎」與 25 小魚乾！', type: 'mint' };
+          }
+        }
+      ]
+    },
+    {
+      title: '🌿 彩虹橋貓薄荷派對',
+      desc: '隔壁雲朵的橘貓天使邀請宙斯去參加午茶派對，現場堆滿發光的貓薄荷雲朵！',
+      choices: [
+        {
+          label: '大吃特吃＋滾貓薄荷！',
+          run() {
+            state.stats.hunger = 100;
+            state.stats.mood = 100;
+            state.stats.energy = clamp(state.stats.energy + 25, 0, 100);
+            return { msg: '✨ 宙斯吃飽喝足又超開心，狀態幾乎全滿啦！', type: 'mint' };
+          }
+        },
+        {
+          label: '打包幾株頂級貓薄荷回去對付柒頭',
+          run() {
+            state.fish += 35;
+            return { msg: '🌿 帶回珍貴貓薄荷換得 35 條小魚乾！', type: 'mint' };
+          }
+        }
+      ]
+    },
+    {
+      title: '🌠 天堂流星許願池',
+      desc: '一顆特別亮的金色流星劃過雲海，許願池泛起微光，宙斯雙爪合十準備許願！',
+      choices: [
+        {
+          label: '許願：「明天也下滿天小魚乾雨！」',
+          run() {
+            state.weather = 'meteor';
+            state.fish += 36;
+            return { msg: '🌠 天氣切換為許願流星雨！願望成真掉落 36 條閃亮小魚乾！', type: 'mint' };
+          }
+        },
+        {
+          label: '許願：「讓柒頭變成短腿貓體驗一天！」',
+          run() {
+            state.stats.mood = 100;
+            runtime.threat = Math.max(0, runtime.threat - 40);
+            state.fish += 24;
+            return { msg: '😂 遠方傳來柒頭的慘叫聲，短期內不敢來搗亂了！獲得 24 小魚乾！', type: 'mint' };
+          }
+        }
+      ]
+    },
+    {
+      title: '🛁 柒頭偷襲雲朵澡堂',
+      desc: '宙斯正在享受溫熱泡泡浴時，發現柒頭偷偷探頭想把宙斯的毛巾叼走！',
+      choices: [
+        {
+          label: '瞬間開啟高壓溫水花灑反擊！',
+          run() {
+            state.fish += 30;
+            state.stats.fluff = 100;
+            return { msg: '💦 德文貓柒頭被噴成落湯雞落荒而逃！宙斯毛毛蓬鬆度全滿 +30 小魚乾！', type: 'mint' };
+          }
+        },
+        {
+          label: '吹一顆超大彩虹泡泡把他包起來',
+          run() {
+            state.stats.mood = clamp(state.stats.mood + 28, 0, 100);
+            gainXp(20);
+            return { msg: '🫧 柒頭被泡泡帶飛上高空，全場天使貓笑翻天！經驗值 +20！', type: 'mint' };
+          }
+        }
+      ]
+    },
+    {
+      title: '📜 雲端古廟的貓仙人',
+      desc: '一位長著白鬍子的老英短仙人在雲端打坐，看中宙斯的曼基康武學天賦！',
+      choices: [
+        {
+          label: '拜師修練「短腿升龍心法」',
+          run() {
+            gainXp(38);
+            state.stats.fluff = clamp(state.stats.fluff + 20, 0, 100);
+            return { msg: '🔥 宙斯武學精進，獲得大量經驗值 +38！', type: 'mint' };
+          }
+        },
+        {
+          label: '禮貌討一碗仙人秘製鮭魚湯',
+          run() {
+            state.stats.hunger = 100;
+            state.stats.energy = 100;
+            state.fish += 18;
+            return { msg: '🍲 喝完暖呼呼的仙人湯，飽食與體力全滿，還附贈 18 條小魚乾！', type: 'mint' };
+          }
+        }
+      ]
+    },
+    {
+      title: '🍾 來自凡間的思念漂流瓶',
+      desc: '雲海漂來一個發著暖光的玻璃瓶，裡面裝著凡間主人寫給宙斯的想念信箋與最愛的零食照片。',
+      choices: [
+        {
+          label: '緊緊抱著瓶子呼嚕嚕回應思念',
+          run() {
+            state.stats.mood = 100;
+            state.stats.fluff = 100;
+            state.fish += 42;
+            return { msg: '💛 宙斯頭頂光環發出最溫柔的金光，心情與威嚴全滿，獲得 42 條愛的魚乾！', type: 'mint' };
+          }
+        },
+        {
+          label: '回寄一朵會發光的雲朵給主人做夢',
+          run() {
+            gainXp(30);
+            state.fish += 32;
+            return { msg: '☁️ 暖心雲朵乘風飛往人間，宙斯心滿意足獲得 32 條小魚乾與 30 經驗！', type: 'mint' };
+          }
+        }
+      ]
+    },
+    {
+      title: '🎭 柒頭的時尚挑釁',
+      desc: '柒頭擺出模特兒姿勢大喊：「你們看我這身捲毛配大耳朵多潮，短腿藍白怎麼跟我比？」',
+      choices: [
+        {
+          label: '甩出光環＋圓臉魅力正面壓制！',
+          run() {
+            state.fish += 34;
+            state.stats.mood = clamp(state.stats.mood + 24, 0, 100);
+            return { msg: '✨ 路過天使貓一致投票給宙斯！柒頭氣呼呼留下 34 條魚乾走人！', type: 'mint' };
+          }
+        },
+        {
+          label: '吐槽他其實長得像外星小精靈',
+          run() {
+            state.fish += 26;
+            runtime.threat = Math.max(0, runtime.threat - 25);
+            return { msg: '👽 柒頭被戳中笑點害羞逃走，撿到他掉落的 26 條小魚乾！', type: 'mint' };
+          }
+        }
+      ]
+    },
+    {
+      title: '🛸 路過的太空貓訪客',
+      desc: '一隻戴著像素太空頭盔的神秘白貓開著迷你飛碟停在雲朵邊，對宙斯揮揮爪子！',
+      choices: [
+        {
+          label: '交換一塊天堂雲朵換星際小魚乾',
+          run() {
+            state.fish += 50;
+            return { msg: '🛸 太空貓送了 50 條發光星際小魚乾後咻一聲飛向土星！', type: 'mint' };
+          }
+        },
+        {
+          label: '請他幫雲端施放一場彩虹星砂雪',
+          run() {
+            state.weather = 'snow';
+            state.stats.mood = 100;
+            state.fish += 22;
+            return { msg: '🌈 天堂下起夢幻星砂雪！心情全滿並獲得 22 條小魚乾！', type: 'mint' };
+          }
+        }
+      ]
+    }
+  ];
+
+  const ZEUS_CHATS = [
+    '我最愛瑤瑤💗💗',
+    '我最愛瑤瑤💗💗',
+    '呼嚕呼嚕…天堂的雲好軟綿綿～',
+    '雖然我腿短，但我超會跳的！',
+    '頭頂個光環今日特別閃 ✨',
+    '好想吃鮭魚口味的雲朵罐罐…',
+    '柒頭拜託不要再來煩我啦！'
+  ];
+
+  // =========================================================================
+  // 3. 16-BIT WEB AUDIO CHIPTUNE SYNTH (Zero External Files)
+  // =========================================================================
+  const AudioEngine = {
+    ctx: null,
+    enabled: true,
+    init() {
+      if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    },
+    tone(freq, dur, type = 'square', vol = 0.08, delay = 0, slideTo = null) {
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    },
+    meow() {
+      this.tone(580, 0.14, 'triangle', 0.1, 0, 820);
+      this.tone(820, 0.16, 'triangle', 0.08, 0.12, 640);
+    },
+    eat() {
+      this.tone(320, 0.06, 'square', 0.06, 0);
+      this.tone(440, 0.06, 'square', 0.06, 0.08);
+      this.tone(560, 0.08, 'square', 0.06, 0.16);
+    },
+    coin() {
+      this.tone(988, 0.07, 'square', 0.06, 0);
+      this.tone(1318, 0.16, 'square', 0.07, 0.07);
+    },
+    alert() {
+      this.tone(660, 0.11, 'sawtooth', 0.08, 0);
+      this.tone(520, 0.11, 'sawtooth', 0.08, 0.13);
+      this.tone(660, 0.14, 'sawtooth', 0.09, 0.26);
+    },
+    attack(effect) {
+      if (effect === 'lightning') {
+        this.tone(1100, 0.08, 'sawtooth', 0.09, 0, 220);
+        this.tone(880, 0.14, 'square', 0.08, 0.06, 140);
+      } else if (effect === 'water') {
+        this.tone(420, 0.12, 'triangle', 0.09, 0, 960);
+        this.tone(620, 0.14, 'sine', 0.08, 0.08, 300);
+      } else if (effect === 'box') {
+        this.tone(240, 0.09, 'square', 0.1, 0, 95);
+        this.tone(140, 0.12, 'triangle', 0.1, 0.08, 70);
+      } else if (effect === 'catnip') {
+        this.tone(520, 0.12, 'sine', 0.08, 0, 740);
+        this.tone(660, 0.16, 'sine', 0.08, 0.1, 480);
+      } else if (effect === 'laser') {
+        this.tone(1450, 0.12, 'sine', 0.08, 0, 620);
+        this.tone(1200, 0.12, 'sine', 0.07, 0.1, 1600);
+      } else {
+        this.tone(360, 0.05, 'square', 0.09, 0, 180);
+        this.tone(420, 0.05, 'square', 0.09, 0.06, 200);
+        this.tone(500, 0.08, 'square', 0.09, 0.12, 240);
+      }
+    },
+    victory() {
+      this.tone(523, 0.09, 'square', 0.07, 0);
+      this.tone(659, 0.09, 'square', 0.07, 0.09);
+      this.tone(784, 0.09, 'square', 0.07, 0.18);
+      this.tone(1046, 0.24, 'square', 0.08, 0.27);
+    },
+    hadouken() {
+      this.tone(360, 0.10, 'sawtooth', 0.08, 0, 740);
+      this.tone(680, 0.16, 'triangle', 0.09, 0.07, 420);
+    },
+    shoryuken() {
+      this.tone(320, 0.07, 'square', 0.09, 0, 620);
+      this.tone(560, 0.12, 'sawtooth', 0.09, 0.06, 1180);
+      this.tone(920, 0.16, 'triangle', 0.08, 0.14, 1480);
+    },
+    tatsumaki() {
+      this.tone(480, 0.06, 'square', 0.08, 0, 260);
+      this.tone(520, 0.06, 'square', 0.08, 0.08, 280);
+      this.tone(580, 0.08, 'square', 0.08, 0.16, 320);
+    },
+    block() {
+      this.tone(1120, 0.05, 'square', 0.09, 0, 760);
+      this.tone(860, 0.08, 'triangle', 0.08, 0.04, 1280);
+    },
+    hit() {
+      this.tone(210, 0.07, 'sawtooth', 0.10, 0, 90);
+      this.tone(140, 0.08, 'square', 0.08, 0.03, 70);
+    },
+    ko() {
+      this.tone(420, 0.16, 'sawtooth', 0.10, 0, 120);
+      this.tone(240, 0.26, 'square', 0.09, 0.12, 65);
+    }
+  };
+
+  // =========================================================================
+  // 4. GAME STATE & PERSISTENCE
+  // =========================================================================
+  const SAVE_KEY = 'zeus_heaven_pet_v1';
+
+  function createInitialState() {
+    return {
+      day: 1,
+      fish: 120,
+      xp: 0,
+      level: 1,
+      repels: 0,
+      patchMinor: 0,
+      skyMode: 'twilight',
+      timePhase: 'night', // dawn | day | sunset | night
+      weather: 'clear',   // clear | rain | meteor | snow
+      unlockedChapters: ['ch1'],
+      ownedCosmetics: ['halo'],
+      equippedCosmetic: 'halo',
+      achievements: [],
+      stats: { hunger: 82, mood: 88, energy: 90, fluff: 85 },
+      items: JSON.parse(JSON.stringify(DEFAULT_ITEMS)),
+      patchNotes: ['v1.0 基礎包：雷神小魚乾、噴水雲朵砲、紙箱陷阱等 8 款反柒頭道具'],
+      diary: [
+        { time: '剛才', text: '宙斯戴著閃亮光環來到貓咪天堂，在軟綿綿的雲朵上打滾！', type: 'normal' },
+        { time: '剛才', text: '聽說討厭的黑白德文貓「柒頭」也在附近晃悠，記得準備好反擊道具！', type: 'raid' }
+      ]
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return createInitialState();
+      const parsed = JSON.parse(raw);
+      const base = createInitialState();
+      return {
+        ...base,
+        ...parsed,
+        timePhase: parsed.timePhase || 'night',
+        weather: parsed.weather || 'clear',
+        unlockedChapters: Array.isArray(parsed.unlockedChapters) && parsed.unlockedChapters.length ? parsed.unlockedChapters : ['ch1'],
+        ownedCosmetics: Array.isArray(parsed.ownedCosmetics) ? parsed.ownedCosmetics : ['halo'],
+        equippedCosmetic: parsed.equippedCosmetic || 'halo',
+        achievements: Array.isArray(parsed.achievements) ? parsed.achievements : [],
+        stats: { ...base.stats, ...(parsed.stats || {}) },
+        items: Array.isArray(parsed.items) && parsed.items.length ? parsed.items : base.items,
+        patchNotes: Array.isArray(parsed.patchNotes) && parsed.patchNotes.length ? parsed.patchNotes : base.patchNotes,
+        diary: Array.isArray(parsed.diary) && parsed.diary.length ? parsed.diary : base.diary
+      };
+    } catch (e) {
+      return createInitialState();
+    }
+  }
+
+  let state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    } catch (e) { /* sandbox storage fallback */ }
+  }
+
+  // Runtime transient state (canvas actors, raid, cooldowns, VFX)
+  const runtime = {
+    t: 0,
+    dayTimer: 0,
+    phaseTimer: 0,
+    weatherTimer: 0,
+    advEventTimer: 26,
+    advWaiting: false,
+    rainDrops: Array.from({ length: 28 }, (_, i) => ({ x: (i * 29) % 320, y: (i * 19) % 160, spd: 95 + (i % 4) * 18 })),
+    snowFlakes: Array.from({ length: 24 }, (_, i) => ({ x: (i * 31) % 320, y: (i * 23) % 160, spd: 18 + (i % 3) * 8, col: ['#f28cb1', '#fff6b0', '#7ec8e3', '#a98bff'][i % 4] })),
+    meteors: [],
+    threat: 18,
+    shake: 0,
+    cooldowns: {},
+    zeus: {
+      x: 108,
+      y: 126,
+      vx: 0,
+      dir: 1,
+      targetX: 112,
+      action: 'idle', // idle | walk | happy | eat | nap | attack | startled
+      actionTimer: 0,
+      speech: '我最愛瑤瑤💗💗',
+      speechTimer: 4.5,
+      walkTimer: 2.0
+    },
+    qitou: {
+      active: false,
+      phase: 'gone', // gone | entering | bullying | hit | fleeing
+      x: 340,
+      y: 122,
+      hp: 100,
+      maxHp: 100,
+      hitTimer: 0,
+      bullyTick: 0,
+      autoTick: 0,
+      trappedBox: false,
+      dizzy: false,
+      speech: '',
+      speechTimer: 0
+    },
+    sf: {
+      active: false,
+      phase: 'idle', // intro | fight | ko_win | ko_lose
+      phaseTimer: 0,
+      bannerText: '',
+      timer: 99,
+      hitstop: 0,
+      combo: 0,
+      comboTimer: 0,
+      zeus: {
+        x: 68, y: 128, vx: 0, vy: 0,
+        hp: 100, maxHp: 100, sp: 30,
+        state: 'idle', // idle | walk | block | hadou | shoryu | tatsu | hurt
+        stateTimer: 0,
+        invuln: 0,
+        didHit: false,
+        tatsuHits: 0,
+        blocking: false
+      },
+      qitou: {
+        x: 214, y: 128, vx: 0, vy: 0,
+        hp: 100, maxHp: 100,
+        state: 'idle', // idle | walk | telegraph | leap | scratch | spit | hurt | stunned | ko
+        stateTimer: 0,
+        aiCooldown: 1.1,
+        nextAttack: 'leap',
+        didHit: false,
+        trappedBox: false,
+        dizzy: false
+      },
+      projectiles: [], // { owner: 'zeus'|'qitou', x, y, vx, dmg, kind, color }
+      input: { left: false, right: false, block: false },
+      autoTick: 2.4
+    },
+    particles: [],
+    vfx: [],
+    clouds: [
+      { x: 20, y: 24, w: 54, s: 4.5 },
+      { x: 148, y: 16, w: 68, s: 3.2 },
+      { x: 256, y: 34, w: 46, s: 5.2 },
+      { x: 86, y: 54, w: 42, s: 2.6 }
+    ],
+    stars: Array.from({ length: 24 }, (_, i) => ({
+      x: (i * 37 + 19) % 308 + 6,
+      y: (i * 23 + 11) % 72 + 8,
+      phase: i * 0.7,
+      big: i % 4 === 0
+    }))
+  };
+
+  // =========================================================================
+  // 5. HELPERS: LOGGING, TOASTS, LEVELING
+  // =========================================================================
+  function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+  function showToast(msg, variant = '') {
+    const wrap = document.getElementById('toastWrap');
+    const el = document.createElement('div');
+    el.className = 'toast ' + variant;
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => { el.remove(); }, 2500);
+  }
+
+  function addDiary(text, type = 'normal') {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    state.diary.unshift({ time: `${hh}:${mm}`, text, type });
+    if (state.diary.length > 30) state.diary.pop();
+    renderDiary();
+    saveState();
+  }
+
+  function unlockAchievement(id) {
+    if (state.achievements.includes(id)) return;
+    const ach = ACHIEVEMENTS.find(a => a.id === id);
+    if (!ach) return;
+    state.achievements.push(id);
+    state.fish += 30;
+    AudioEngine.victory();
+    showToast(`🏆 解鎖成就【${ach.icon} ${ach.name}】！獎勵 30 小魚乾！`, 'mint');
+    addDiary(`解鎖天堂成就【${ach.name}】：${ach.desc}（+30 小魚乾）`, 'win');
+    saveState();
+  }
+
+  function hasCosmetic(id) { return state.equippedCosmetic === id; }
+
+  function gainXp(amount) {
+    state.xp += amount;
+    const needed = state.level * 100;
+    if (state.xp >= needed) {
+      state.xp -= needed;
+      state.level += 1;
+      state.fish += 35;
+      AudioEngine.victory();
+      showToast(`🎉 宙斯升級到 LV.${state.level}！獎勵 35 小魚乾！`, 'mint');
+      addDiary(`宙斯光環大進化，升上 LV.${state.level}，天堂威嚴大幅提升！`, 'win');
+      spawnParticles(runtime.zeus.x + 20, runtime.zeus.y + 10, '#f5c451', 16, 'star');
+    }
+  }
+
+  function setZeusSpeech(text, dur = 3.2) {
+    runtime.zeus.speech = text;
+    runtime.zeus.speechTimer = dur;
+  }
+
+  function setQitouSpeech(text, dur = 3.0) {
+    runtime.qitou.speech = text;
+    runtime.qitou.speechTimer = dur;
+  }
+
+  function spawnParticles(x, y, color, count = 8, shape = 'px') {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+      const spd = 18 + Math.random() * 44;
+      runtime.particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 14,
+        life: 0.55 + Math.random() * 0.45,
+        maxLife: 1.0,
+        color,
+        shape
+      });
+    }
+  }
+
+  // =========================================================================
+  // 6. CORE PET CARE ACTIONS
+  // =========================================================================
+  function doCareAction(kind) {
+    AudioEngine.init();
+    const z = runtime.zeus;
+    if (kind === 'feed') {
+      state.stats.hunger = clamp(state.stats.hunger + 24, 0, 100);
+      state.stats.mood = clamp(state.stats.mood + 6, 0, 100);
+      z.action = 'eat';
+      z.actionTimer = 2.0;
+      setZeusSpeech('嚼嚼嚼…雲朵三文魚好鮮甜！🐟');
+      AudioEngine.eat();
+      spawnParticles(z.x + 22, z.y + 24, '#f5c451', 8, 'px');
+      gainXp(10);
+      addDiary('餵宙斯吃了軟綿綿雲朵三文魚罐罐，肚肚圓滾滾。');
+    } else if (kind === 'pet') {
+      state.stats.mood = clamp(state.stats.mood + (hasCosmetic('ribbon') ? 23 : 18), 0, 100);
+      state.fish += (hasCosmetic('crown') ? 12 : 6) + (state.weather === 'meteor' ? 10 : 0);
+      z.action = 'happy';
+      z.actionTimer = 1.8;
+      setZeusSpeech(Math.random() < 0.6 ? '我最愛瑤瑤💗💗' : '呼嚕呼嚕…摸摸小短腿最舒服～ 💖');
+      AudioEngine.meow();
+      spawnParticles(z.x + 20, z.y + 6, '#f28cb1', 7, 'heart');
+      gainXp(8);
+    } else if (kind === 'play') {
+      if (state.stats.energy < 14) {
+        showToast('宙斯有點累了，先去雲朵午睡恢復體力吧！');
+        return;
+      }
+      state.stats.energy = clamp(state.stats.energy - (hasCosmetic('wings') ? 7 : 14), 0, 100);
+      state.stats.hunger = clamp(state.stats.hunger - 8, 0, 100);
+      state.stats.mood = clamp(state.stats.mood + 25, 0, 100);
+      state.fish += 15;
+      z.action = 'happy';
+      z.actionTimer = 2.2;
+      z.targetX = clamp(z.x + (Math.random() > 0.5 ? 55 : -55), 34, 175);
+      setZeusSpeech('看我曼基康小短腿大跳躍！🧶');
+      AudioEngine.coin();
+      spawnParticles(z.x + 20, z.y + 12, '#7ec8e3', 10, 'star');
+      gainXp(15);
+      addDiary('用逗貓棒跟宙斯玩短腿跳躍，獲得 15 個小魚乾！');
+    } else if (kind === 'nap') {
+      state.stats.energy = clamp(state.stats.energy + 35, 0, 100);
+      state.stats.fluff = clamp(state.stats.fluff + 6, 0, 100);
+      z.action = 'nap';
+      z.actionTimer = 3.6;
+      z.targetX = 64;
+      setZeusSpeech('Zzz…夢見一座小魚乾山… ☁️');
+      AudioEngine.tone(440, 0.14, 'sine', 0.06, 0, 330);
+      gainXp(8);
+    } else if (kind === 'groom') {
+      state.stats.fluff = clamp(state.stats.fluff + 28, 0, 100);
+      state.stats.mood = clamp(state.stats.mood + 10, 0, 100);
+      state.fish += 10;
+      z.action = 'happy';
+      z.actionTimer = 1.9;
+      setZeusSpeech('藍白毛毛蓬鬆又閃亮 ✨');
+      AudioEngine.coin();
+      spawnParticles(z.x + 20, z.y + 4, '#fff6b0', 10, 'star');
+      gainXp(12);
+    }
+    updateUI();
+    saveState();
+  }
+
+  // =========================================================================
+  // 7. QITOU RAID & COUNTER-ATTACK COMBAT SYSTEM
+  // =========================================================================
+  function startQitouRaid(manual = false) {
+    if (runtime.sf.active) {
+      showToast('街霸對決進行中！用波動拳、升龍拳、旋風腳或道具教訓柒頭！', 'danger');
+      return;
+    }
+    const qMaxHp = 110 + Math.min(state.repels * 18, 190);
+    const zMaxHp = 100 + Math.min((state.level - 1) * 10, 80);
+
+    const sf = runtime.sf;
+    sf.active = true;
+    sf.phase = 'intro';
+    sf.phaseTimer = 1.35;
+    sf.bannerText = 'ROUND 1 • FIGHT!';
+    sf.timer = 99;
+    sf.hitstop = 0;
+    sf.combo = 0;
+    sf.comboTimer = 0;
+    sf.projectiles = [];
+    sf.input = { left: false, right: false, block: false };
+    sf.autoTick = 2.6;
+
+    sf.zeus = {
+      x: 64, y: 128, vx: 0, vy: 0,
+      hp: zMaxHp, maxHp: zMaxHp, sp: 40,
+      state: 'idle', stateTimer: 0, invuln: 0, didHit: false, tatsuHits: 0, blocking: false
+    };
+    sf.qitou = {
+      x: 216, y: 128, vx: 0, vy: 0,
+      hp: qMaxHp, maxHp: qMaxHp,
+      state: 'idle', stateTimer: 0, aiCooldown: 1.0, nextAttack: 'leap',
+      didHit: false, trappedBox: false, dizzy: false
+    };
+
+    // Sync legacy qitou object for HUD/speech helpers
+    runtime.qitou.active = true;
+    runtime.qitou.phase = 'bullying';
+    runtime.qitou.x = sf.qitou.x;
+    runtime.qitou.y = sf.qitou.y;
+    runtime.qitou.hp = qMaxHp;
+    runtime.qitou.maxHp = qMaxHp;
+    runtime.threat = 100;
+
+    const taunt = QITOU_TAUNTS[Math.floor(Math.random() * QITOU_TAUNTS.length)];
+    setQitouSpeech(taunt, 2.8);
+    setZeusSpeech('宙斯格鬥魂覺醒！波動拳準備！🥊', 2.4);
+
+    AudioEngine.alert();
+    showToast('🥊 街霸對決開始！用波動拳(J) / 升龍拳(K) / 旋風腳(L) / 防禦(S) 反擊柒頭！', 'danger');
+    addDiary(manual ? '柒頭現身挑釁，切換為【天堂街霸模式】正面對決！' : '討厭的黑白德文貓「柒頭」襲擊宙斯，進入【天堂街霸模式】！', 'raid');
+    updateUI();
+  }
+
+  function sfTriggerMove(move) {
+    const sf = runtime.sf;
+    if (!sf.active || sf.phase !== 'fight') return;
+    AudioEngine.init();
+    const fz = sf.zeus;
+    if (fz.state === 'hurt' || (fz.state !== 'idle' && fz.state !== 'walk' && fz.state !== 'block')) return;
+
+    fz.blocking = false;
+    fz.didHit = false;
+    const bonusDmg = Math.round((state.level - 1) * 2) + (hasCosmetic('headband') ? 5 : 0);
+
+    if (move === 'hadou') {
+      fz.state = 'hadou';
+      fz.stateTimer = 0.38;
+      fz.vx = 0;
+      sf.projectiles.push({
+        owner: 'zeus',
+        x: fz.x + 36,
+        y: fz.y + 16,
+        vx: 195,
+        dmg: 16 + bonusDmg,
+        kind: 'hadou',
+        color: '#7ec8e3'
+      });
+      AudioEngine.hadouken();
+      setZeusSpeech('波動拳！！HADOUKEN！🔵', 1.4);
+      spawnParticles(fz.x + 36, fz.y + 18, '#7ec8e3', 8, 'star');
+    } else if (move === 'shoryu') {
+      fz.state = 'shoryu';
+      fz.stateTimer = 0.52;
+      fz.vy = -175;
+      fz.vx = 52;
+      fz.invuln = 0.30; // Invincible anti-air startup!
+      AudioEngine.shoryuken();
+      setZeusSpeech('升龍拳！！SHORYUKEN！🔥', 1.4);
+      spawnParticles(fz.x + 24, fz.y + 24, '#ff8c42', 10, 'star');
+    } else if (move === 'tatsu') {
+      fz.state = 'tatsu';
+      fz.stateTimer = 0.56;
+      fz.vx = 135;
+      fz.vy = -30;
+      fz.tatsuHits = 0;
+      AudioEngine.tatsumaki();
+      setZeusSpeech('短腿旋風腳！！🌀', 1.4);
+      spawnParticles(fz.x + 20, fz.y + 26, '#a98bff', 10, 'px');
+    } else if (move === 'super') {
+      if (fz.sp < 100) {
+        showToast(`氣條還差 ${Math.ceil(100 - fz.sp)}% 才能施放天神超必殺！`);
+        return;
+      }
+      fz.sp = 0;
+      fz.state = 'hadou';
+      fz.stateTimer = 0.72;
+      fz.invuln = 0.80;
+      runtime.vfx.push({
+        type: 'superbeam',
+        fromX: fz.x + 34, fromY: fz.y + 18,
+        toX: W, toY: fz.y + 18,
+        t: 0, dur: 0.70
+      });
+      AudioEngine.shoryuken();
+      AudioEngine.attack('lightning');
+      setZeusSpeech('🌟 天神雷鳴波動炮！！超必殺！！', 2.2);
+      setQitouSpeech('哇呀呀！這道彩虹光束太犯規啦！！', 2.2);
+      unlockAchievement('super_cast');
+      sfDamageQitou(48 + bonusDmg * 2, 110, -135, '天神雷鳴波動炮', '#fff6b0');
+    }
+  }
+
+  function sfDamageQitou(dmg, knockX, knockY, label, sparkColor = '#f5c451') {
+    const sf = runtime.sf;
+    const fq = sf.qitou;
+    if (sf.phase !== 'fight') return;
+
+    fq.hp = Math.max(0, fq.hp - dmg);
+    runtime.qitou.hp = fq.hp;
+    sf.zeus.sp = clamp(sf.zeus.sp + 10, 0, 100);
+    sf.combo += 1;
+    sf.comboTimer = 1.6;
+    sf.hitstop = 0.055;
+    runtime.shake = 0.22;
+
+    fq.state = 'hurt';
+    fq.stateTimer = 0.34;
+    fq.vx = knockX;
+    if (knockY) fq.vy = knockY;
+
+    AudioEngine.hit();
+    spawnParticles(fq.x + 18, fq.y + 16, sparkColor, 12, 'star');
+
+    if (fq.hp <= 0) {
+      sfFinishBattle(true, label);
+    }
+  }
+
+  function sfFinishBattle(zeusWon, finishLabel = '街霸必殺技') {
+    const sf = runtime.sf;
+    sf.phase = zeusWon ? 'ko_win' : 'ko_lose';
+    sf.phaseTimer = 2.0;
+    AudioEngine.ko();
+
+    if (zeusWon) {
+      const isPerfect = sf.zeus.hp >= sf.zeus.maxHp;
+      sf.bannerText = isPerfect ? 'K.O.! PERFECT!' : 'K.O.! ZEUS WINS!';
+      sf.qitou.state = 'ko';
+      sf.qitou.vx = 140;
+      sf.qitou.vy = -140;
+
+      state.repels += 1;
+      const reward = (38 + state.level * 6) + (isPerfect ? 25 : 0) + (hasCosmetic('shades') ? 15 : 0);
+      state.fish += reward;
+      state.stats.mood = clamp(state.stats.mood + 18, 0, 100);
+      state.stats.fluff = clamp(state.stats.fluff + 12, 0, 100);
+      runtime.threat = 0;
+
+      setZeusSpeech(isPerfect ? `我最愛瑤瑤💗💗 PERFECT！+${reward}🐟` : `K.O.！我最愛瑤瑤💗💗 +${reward}🐟`, 3.0);
+      setQitouSpeech('可惡…宙斯嘅波動拳點解咁痛㗎——！', 2.4);
+      setTimeout(() => AudioEngine.victory(), 280);
+      showToast(`🏆 ${isPerfect ? 'PERFECT 完勝！' : 'K.O. 勝利！'}以「${finishLabel}」擊飛柒頭，獲得 ${reward} 小魚乾！`, 'mint');
+      addDiary(`宙斯在天堂街霸對決中以【${finishLabel}】K.O. 柒頭${isPerfect ? '（PERFECT 完勝）' : ''}，獲得 ${reward} 小魚乾！`, 'win');
+      gainXp(36);
+      unlockAchievement('first_ko');
+      if (isPerfect) unlockAchievement('perfect_ko');
+      checkStoryUnlocks();
+    } else {
+      sf.bannerText = 'TIME OUT • 宙斯先回雲窩休息';
+      const lost = Math.min(state.fish, 12);
+      state.fish -= lost;
+      state.stats.energy = clamp(state.stats.energy - 12, 0, 100);
+      runtime.threat = 0;
+      setZeusSpeech('唔甘心…我去升級道具再報仇！😿', 2.8);
+      setQitouSpeech('嘿嘿！搶咗你幾條魚乾，走先啦！', 2.4);
+      showToast(`😿 宙斯體力不支被柒頭搶走 ${lost} 條小魚乾，快升級道具報仇！`, 'danger');
+      addDiary(`柒頭偷襲得手搶走 ${lost} 條小魚乾，宙斯決定強化反擊道具雪恥！`, 'raid');
+    }
+    saveState();
+    updateUI();
+  }
+
+  function getItemPower(item) {
+    return Math.round(item.basePower * (1 + (item.level - 1) * 0.35));
+  }
+
+  function fireCounterItem(itemId, isAuto = false) {
+    const item = state.items.find(i => i.id === itemId);
+    if (!item || !item.unlocked) return;
+
+    const now = runtime.t;
+    const readyAt = runtime.cooldowns[item.id] || 0;
+    if (!isAuto && now < readyAt) {
+      showToast(`${item.name} 充能中…`);
+      return;
+    }
+
+    runtime.cooldowns[item.id] = now + item.cooldown;
+    AudioEngine.attack(item.effect);
+
+    const sf = runtime.sf;
+    const z = runtime.zeus;
+    const fromX = sf.active ? sf.zeus.x + 34 : z.x + 36;
+    const fromY = sf.active ? sf.zeus.y + 16 : z.y + 18;
+    const targetX = sf.active ? sf.qitou.x + 18 : 235;
+    const targetY = sf.active ? sf.qitou.y + 16 : 138;
+
+    z.action = 'attack';
+    z.actionTimer = 0.75;
+    z.dir = 1;
+
+    runtime.vfx.push({
+      type: item.effect,
+      fromX, fromY,
+      toX: targetX, toY: targetY,
+      t: 0, dur: 0.55
+    });
+
+    if (!sf.active || sf.phase !== 'fight') {
+      setZeusSpeech(`試射「${item.name}」！柒頭來就好看 ⚡`, 2.5);
+      spawnParticles(targetX, targetY, '#f5c451', 10, 'star');
+      renderHotbar();
+      return;
+    }
+
+    const rainMult = (state.weather === 'rain' && item.effect === 'water') ? 1.2 : 1.0;
+    const dmg = Math.round(getItemPower(item) * 0.85 * rainMult);
+    if (item.effect === 'box') {
+      sf.qitou.trappedBox = true;
+      sf.qitou.state = 'stunned';
+      sf.qitou.stateTimer = 1.6;
+    } else if (item.effect === 'catnip') {
+      sf.qitou.dizzy = true;
+      sf.qitou.state = 'stunned';
+      sf.qitou.stateTimer = 1.5;
+    }
+
+    const pColor = item.effect === 'water' ? '#7ec8e3'
+      : item.effect === 'catnip' ? '#6be0a6'
+      : item.effect === 'laser' ? '#ff5c77'
+      : '#f5c451';
+
+    setZeusSpeech(isAuto ? `自動道具支援：${item.name}！` : `超必殺道具：${item.name}！`, 2.0);
+    setQitouSpeech(item.taunt || '好痛呀！不要再打啦！', 2.4);
+    sfDamageQitou(dmg, 55, -55, item.name, pColor);
+    updateUI();
+  }
+
+  function defeatQitou(finishingItem) {
+    const q = runtime.qitou;
+    q.phase = 'fleeing';
+    state.repels += 1;
+    const bonus = finishingItem.id === 'zeus_cape' ? 2 : 1;
+    const reward = (32 + state.level * 6) * bonus;
+    state.fish += reward;
+    state.stats.mood = clamp(state.stats.mood + 16, 0, 100);
+    state.stats.fluff = clamp(state.stats.fluff + 10, 0, 100);
+    runtime.threat = 0;
+
+    AudioEngine.victory();
+    setZeusSpeech(`搞定！柒頭飛走啦！+${reward}🐟 👑`, 3.6);
+    setQitouSpeech('可惡！宙斯你等著，下次我還會再來！', 3.0);
+    showToast(`🏆 成功用「${finishingItem.name}」擊退柒頭！獲得 ${reward} 小魚乾！`, 'mint');
+    addDiary(`宙斯使用【${finishingItem.name}】把柒頭打飛出雲端，獲得 ${reward} 小魚乾！`, 'win');
+    gainXp(32);
+    saveState();
+  }
+
+  // =========================================================================
+  // 8. ARSENAL MANAGEMENT & HOT-UPDATE WORKSHOP
+  // =========================================================================
+  function getEquippedItems() {
+    return state.items.filter(i => i.unlocked && i.equipped).slice(0, 4);
+  }
+
+  function toggleEquipItem(id) {
+    const item = state.items.find(i => i.id === id);
+    if (!item || !item.unlocked) return;
+    if (item.equipped) {
+      if (getEquippedItems().length <= 1) {
+        showToast('至少要保留 1 個反擊道具保護宙斯喔！');
+        return;
+      }
+      item.equipped = false;
+    } else {
+      const eq = getEquippedItems();
+      if (eq.length >= 4) {
+        eq[0].equipped = false;
+      }
+      item.equipped = true;
+    }
+    AudioEngine.coin();
+    updateUI();
+    saveState();
+  }
+
+  function buyOrUpgradeItem(id) {
+    const item = state.items.find(i => i.id === id);
+    if (!item) return;
+    if (!item.unlocked) {
+      if (state.fish < item.cost) {
+        showToast(`小魚乾不足！還差 ${item.cost - state.fish} 條小魚乾`);
+        return;
+      }
+      state.fish -= item.cost;
+      item.unlocked = true;
+      if (getEquippedItems().length < 4) item.equipped = true;
+      AudioEngine.victory();
+      showToast(`✨ 解鎖新道具「${item.name}」！`, 'mint');
+      addDiary(`宙斯解鎖了全新反擊道具【${item.name}】！`, 'patch');
+    } else {
+      if (item.level >= 5) {
+        showToast('這件道具已經強化到滿級 Lv.5 啦！');
+        return;
+      }
+      const upCost = Math.round((item.cost || 60) * 0.65 * item.level + 35);
+      if (state.fish < upCost) {
+        showToast(`強化需要 ${upCost} 小魚乾，再去跟宙斯玩賺魚乾吧！`);
+        return;
+      }
+      state.fish -= upCost;
+      item.level += 1;
+      AudioEngine.coin();
+      showToast(`⬆️ 「${item.name}」強化至 Lv.${item.level}！威力 ${getItemPower(item)}`, 'mint');
+      addDiary(`強化【${item.name}】至 Lv.${item.level}，柒頭準備接招！`, 'patch');
+      checkStoryUnlocks();
+    }
+    updateUI();
+    saveState();
+  }
+
+  function createCustomPatchItem(e) {
+    e.preventDefault();
+    const nameEl = document.getElementById('ciName');
+    const iconEl = document.getElementById('ciIcon');
+    const effectEl = document.getElementById('ciEffect');
+    const tauntEl = document.getElementById('ciTaunt');
+
+    const name = nameEl.value.trim();
+    if (!name) return;
+
+    state.patchMinor += 1;
+    const ver = `v1.${state.patchMinor}`;
+    const newItem = {
+      id: 'custom_' + Date.now(),
+      name,
+      icon: iconEl.value,
+      effect: effectEl.value,
+      desc: `熱更新 ${ver} 自訂反柒頭專屬武器！`,
+      taunt: tauntEl.value.trim() || `哎呀！${name} 好厲害，柒頭撐不住啦！`,
+      basePower: 52,
+      cooldown: 2.2,
+      cost: 0,
+      unlocked: true,
+      equipped: false,
+      level: 1,
+      auto: false,
+      custom: true
+    };
+
+    state.items.unshift(newItem);
+    // Auto-equip into slot 1 so user can test it immediately!
+    const eq = getEquippedItems();
+    if (eq.length >= 4) eq[eq.length - 1].equipped = false;
+    newItem.equipped = true;
+
+    state.patchNotes.unshift(`• ${ver} 熱更新：新增自訂道具【${newItem.icon} ${newItem.name}】`);
+    nameEl.value = '';
+    tauntEl.value = '';
+
+    AudioEngine.victory();
+    showToast(`🚀 補丁 ${ver} 已上線！「${newItem.name}」已自動裝備到快捷列！`, 'mint');
+    addDiary(`推送道具熱更新 ${ver}：新增【${newItem.name}】對抗柒頭！`, 'patch');
+    unlockAchievement('inventor');
+    updateUI();
+    saveState();
+  }
+
+  // =========================================================================
+  // 9. PIXEL ART CANVAS RENDERER (Logical 320 x 210)
+  // =========================================================================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = 320, H = 210;
+
+  function drawSprite(matrix, pal, x, y, scale = 2, flipX = false) {
+    const rows = matrix.length;
+    const cols = matrix[0].length;
+    const ix = Math.round(x);
+    const iy = Math.round(y);
+    for (let r = 0; r < rows; r++) {
+      const row = matrix[r];
+      for (let c = 0; c < cols; c++) {
+        const ch = row[c];
+        if (ch === '.') continue;
+        const col = pal[ch];
+        if (!col) continue;
+        ctx.fillStyle = col;
+        const drawC = flipX ? (cols - 1 - c) : c;
+        ctx.fillRect(ix + drawC * scale, iy + r * scale, scale, scale);
+      }
+    }
+  }
+
+  function drawZeusCosmetic(x, y, flipX) {
+    const c = state.equippedCosmetic;
+    const ix = Math.round(x), iy = Math.round(y);
+    if (c === 'headband') {
+      // Street Fighter Ryu Red Headband + fluttering tails!
+      ctx.fillStyle = '#e83b4d';
+      ctx.fillRect(ix + 6, iy + 11, 24, 3);
+      const flutter = Math.round(Math.sin(runtime.t * 14) * 2);
+      const tx = flipX ? ix + 30 : ix - 2;
+      ctx.fillRect(tx, iy + 12 + flutter, 6, 2);
+      ctx.fillRect(tx + (flipX ? 2 : -2), iy + 15 - flutter, 5, 2);
+    } else if (c === 'shades') {
+      // Cool pixel sunglasses
+      ctx.fillStyle = '#0c0918';
+      ctx.fillRect(ix + 6, iy + 15, 24, 4);
+      ctx.fillStyle = '#7ec8e3';
+      ctx.fillRect(ix + 8, iy + 16, 6, 2);
+      ctx.fillRect(ix + 22, iy + 16, 6, 2);
+    } else if (c === 'crown') {
+      // Golden Cat Crown
+      ctx.fillStyle = '#f5c451';
+      ctx.fillRect(ix + 11, iy + 3, 14, 5);
+      ctx.fillRect(ix + 11, iy + 1, 3, 2);
+      ctx.fillRect(ix + 16, iy + 0, 4, 3);
+      ctx.fillRect(ix + 22, iy + 1, 3, 2);
+      ctx.fillStyle = '#f26d7d';
+      ctx.fillRect(ix + 17, iy + 4, 2, 2);
+    } else if (c === 'wings') {
+      // Soft flapping cloud wings
+      const flap = Math.round(Math.sin(runtime.t * 10) * 2);
+      ctx.fillStyle = '#f5f2eb';
+      ctx.fillRect(ix - 3, iy + 22 + flap, 7, 5);
+      ctx.fillRect(ix - 5, iy + 20 + flap, 5, 4);
+      ctx.fillRect(ix + 34, iy + 22 + flap, 7, 5);
+      ctx.fillRect(ix + 36, iy + 20 + flap, 5, 4);
+    } else if (c === 'ribbon') {
+      // Cute pink bow on ear
+      ctx.fillStyle = '#f28cb1';
+      ctx.fillRect(ix + 21, iy + 7, 8, 4);
+      ctx.fillStyle = '#ffd6e5';
+      ctx.fillRect(ix + 24, iy + 8, 2, 2);
+    }
+  }
+
+  function drawPixelCloud(cx, cy, width, fillMain, fillShade) {
+    const x = Math.round(cx), y = Math.round(cy), w = Math.round(width);
+    ctx.fillStyle = fillShade;
+    ctx.fillRect(x + 4, y + 8, w - 8, 8);
+    ctx.fillStyle = fillMain;
+    ctx.fillRect(x, y + 6, w, 8);
+    ctx.fillRect(x + 6, y + 2, w - 14, 8);
+    ctx.fillRect(x + 12, y - 2, Math.max(12, w - 28), 6);
+  }
+
+  function drawSpeechBubble(x, y, text, borderColor = '#f5c451') {
+    if (!text) return;
+    ctx.font = 'bold 9px monospace';
+    const padX = 5;
+    const maxW = 152;
+    let display = text;
+    if (ctx.measureText(display).width > maxW) {
+      display = display.slice(0, 15) + '…';
+    }
+    const tw = Math.min(maxW, Math.ceil(ctx.measureText(display).width));
+    const bw = tw + padX * 2;
+    const bh = 16;
+    const bx = clamp(Math.round(x - bw / 2), 6, W - bw - 6);
+    const by = clamp(Math.round(y - bh), 24, H - 40);
+
+    ctx.fillStyle = 'rgba(17, 14, 33, 0.92)';
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+
+    // Little pixel pointer
+    const px = clamp(Math.round(x), bx + 6, bx + bw - 6);
+    ctx.fillStyle = borderColor;
+    ctx.fillRect(px - 2, by + bh, 4, 2);
+    ctx.fillRect(px - 1, by + bh + 2, 2, 2);
+
+    ctx.fillStyle = '#f5f2eb';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(display, bx + padX, by + bh / 2 + 0.5);
+  }
+
+  function getPhaseCfg() {
+    return TIME_PHASES.find(p => p.id === state.timePhase) || TIME_PHASES[3];
+  }
+
+  function renderWeatherOverlay() {
+    if (state.weather === 'rain') {
+      ctx.fillStyle = 'rgba(126, 200, 227, 0.72)';
+      runtime.rainDrops.forEach(d => {
+        ctx.fillRect(Math.round(d.x), Math.round(d.y), 1, 6);
+        if (d.y > 150) {
+          ctx.fillRect(Math.round(d.x) - 2, 155, 5, 1);
+        }
+      });
+    } else if (state.weather === 'snow') {
+      runtime.snowFlakes.forEach(fl => {
+        ctx.fillStyle = fl.col;
+        ctx.fillRect(Math.round(fl.x), Math.round(fl.y), 2, 2);
+      });
+    } else if (state.weather === 'meteor') {
+      runtime.meteors.forEach(m => {
+        ctx.strokeStyle = '#fff6b0';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(m.x + 16, m.y - 9);
+        ctx.stroke();
+        ctx.fillStyle = '#f5c451';
+        ctx.fillRect(Math.round(m.x) - 1, Math.round(m.y) - 1, 3, 3);
+      });
+    }
+  }
+
+  function renderBackground() {
+    const ph = getPhaseCfg();
+    const bands = ph.sky;
+    const bandH = Math.ceil(165 / bands.length);
+    bands.forEach((col, i) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(0, i * bandH, W, bandH + 1);
+    });
+
+    // Celestial Body: Sun (Dawn/Day/Sunset) or Crescent Moon (Night)
+    if (ph.moon) {
+      ctx.fillStyle = '#fff6b0';
+      ctx.fillRect(268, 22, 14, 14);
+      ctx.fillStyle = bands[0];
+      ctx.fillRect(273, 20, 11, 11);
+    } else if (ph.sunY > 0) {
+      const sy = Math.round(ph.sunY);
+      ctx.fillStyle = 'rgba(245, 196, 81, 0.28)';
+      ctx.fillRect(256, sy - 4, 24, 24);
+      ctx.fillStyle = '#f5c451';
+      ctx.fillRect(260, sy, 16, 16);
+      ctx.fillStyle = '#fff6b0';
+      ctx.fillRect(263, sy + 3, 10, 10);
+    }
+
+    // Twinkling 4-point pixel stars (night, sunset, or meteor shower!)
+    if (ph.showStars || state.weather === 'meteor') {
+      runtime.stars.forEach(st => {
+        const blink = Math.sin(runtime.t * 2.4 + st.phase);
+        if (blink < -0.35) return;
+        ctx.fillStyle = blink > 0.5 ? '#fff6b0' : '#a98bff';
+        ctx.fillRect(st.x, st.y, 2, 2);
+        if (st.big && blink > 0.25) {
+          ctx.fillRect(st.x - 2, st.y, 1, 2);
+          ctx.fillRect(st.x + 3, st.y, 1, 2);
+          ctx.fillRect(st.x, st.y - 2, 2, 1);
+          ctx.fillRect(st.x, st.y + 3, 2, 1);
+        }
+      });
+    }
+
+    // Distant Rainbow Bridge arc in Cat Heaven
+    const rbColors = ['#f28cb1', '#f5c451', '#6be0a6', '#7ec8e3', '#a98bff'];
+    rbColors.forEach((col, idx) => {
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = ph.id === 'night' ? 0.28 : 0.42;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(238, 152, 78 - idx * 3, Math.PI, Math.PI * 1.92);
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+
+    // Drifting clouds
+    runtime.clouds.forEach(c => {
+      drawPixelCloud(c.x, c.y, c.w, ph.cloudMain, ph.cloudShade);
+    });
+
+    // Weather layer behind ground props
+    renderWeatherOverlay();
+
+    // Main Heaven Cloud Floor
+    const floorTop = 152;
+    ctx.fillStyle = ph.floorLow;
+    ctx.fillRect(0, floorTop + 10, W, H - floorTop);
+    ctx.fillStyle = ph.floorMid;
+    ctx.fillRect(0, floorTop + 4, W, 16);
+
+    for (let cx = -8; cx < W + 16; cx += 24) {
+      const bumpY = floorTop + ((cx / 24) % 2 === 0 ? 0 : 2);
+      ctx.fillStyle = ph.floorTop;
+      ctx.fillRect(cx + 4, bumpY, 16, 8);
+      ctx.fillRect(cx + 2, bumpY + 3, 20, 8);
+    }
+
+    // Cozy Heaven Props
+    ctx.fillStyle = '#b9821d';
+    ctx.fillRect(36, 156, 46, 12);
+    ctx.fillStyle = '#f5c451';
+    ctx.fillRect(38, 154, 42, 10);
+    ctx.fillStyle = '#fff1b8';
+    ctx.fillRect(42, 156, 34, 5);
+
+    ctx.fillStyle = '#5e5096';
+    ctx.fillRect(102, 160, 22, 8);
+    ctx.fillStyle = '#7ec8e3';
+    ctx.fillRect(104, 158, 18, 4);
+    ctx.fillStyle = '#f5c451';
+    ctx.fillRect(108, 157, 4, 2);
+    ctx.fillRect(114, 157, 4, 2);
+
+    ctx.fillStyle = '#6be0a6';
+    ctx.fillRect(268, 150, 2, 10);
+    ctx.fillRect(264, 152, 4, 2);
+    ctx.fillRect(270, 151, 4, 2);
+    ctx.fillRect(280, 153, 2, 8);
+    ctx.fillRect(277, 154, 3, 2);
+  }
+
+  function renderActors() {
+    const z = runtime.zeus;
+    const q = runtime.qitou;
+
+    // Ground shadow for Zeus
+    ctx.fillStyle = 'rgba(9, 7, 18, 0.35)';
+    ctx.fillRect(Math.round(z.x) + 6, Math.round(z.y) + 36, 28, 4);
+
+    // Pick Zeus sprite frame
+    let zSprite = ZEUS_IDLE_1;
+    let bobY = Math.round(Math.sin(runtime.t * 3.4) * 1.2);
+    if (z.action === 'nap') {
+      zSprite = ZEUS_SLEEP;
+      bobY = 2;
+    } else if (z.action === 'happy' || z.action === 'eat') {
+      zSprite = ZEUS_HAPPY;
+      bobY = Math.round(Math.abs(Math.sin(runtime.t * 9)) * -3);
+    } else if (z.action === 'attack') {
+      zSprite = ZEUS_ATTACK;
+      bobY = -2;
+    } else if (z.action === 'walk') {
+      zSprite = Math.floor(runtime.t * 7) % 2 === 0 ? ZEUS_IDLE_1 : ZEUS_WALK_2;
+    }
+
+    drawSprite(zSprite, ZEUS_PAL, z.x, z.y + bobY, 2, z.dir < 0);
+    drawZeusCosmetic(z.x, z.y + bobY, z.dir < 0);
+
+    // Sleep Zzz animation
+    if (z.action === 'nap') {
+      const zy = z.y + 4 - Math.round((runtime.t * 10) % 14);
+      ctx.fillStyle = '#7ec8e3';
+      ctx.font = 'bold 9px monospace';
+      ctx.fillText('Zzz', z.x + 26, zy);
+    }
+
+    // Eating fish prop
+    if (z.action === 'eat') {
+      ctx.fillStyle = '#f5c451';
+      ctx.fillRect(z.x + 14, z.y + 30, 8, 4);
+      ctx.fillRect(z.x + 22, z.y + 29, 3, 6);
+    }
+
+    // Render Qitou if active!
+    if (q.active) {
+      ctx.fillStyle = 'rgba(9, 7, 18, 0.35)';
+      ctx.fillRect(Math.round(q.x) + 6, Math.round(q.y) + 36, 26, 4);
+
+      let qSprite = Math.floor(runtime.t * 6) % 2 === 0 ? QITOU_FRAME_1 : QITOU_FRAME_2;
+      let qOffY = Math.round(Math.sin(runtime.t * 7) * 1.5);
+      if (q.hitTimer > 0 || q.phase === 'fleeing') {
+        qSprite = QITOU_HIT;
+        qOffY = q.phase === 'fleeing' ? -10 : -3;
+      }
+
+      drawSprite(qSprite, QITOU_PAL, q.x, q.y + qOffY, 2, true);
+
+      // Cardboard box trap overlay
+      if (q.trappedBox && q.phase !== 'fleeing') {
+        ctx.fillStyle = 'rgba(185, 130, 65, 0.88)';
+        ctx.fillRect(Math.round(q.x) + 2, Math.round(q.y) + 14, 34, 24);
+        ctx.strokeStyle = '#6e4519';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(Math.round(q.x) + 3, Math.round(q.y) + 15, 32, 22);
+        ctx.fillStyle = '#3b240b';
+        ctx.font = 'bold 8px monospace';
+        ctx.fillText('BOX', Math.round(q.x) + 10, Math.round(q.y) + 29);
+      }
+
+      // Qitou mini HP bar above head
+      if (q.phase !== 'fleeing') {
+        const hpRatio = clamp(q.hp / q.maxHp, 0, 1);
+        const bx = Math.round(q.x) + 4;
+        const by = Math.round(q.y) - 8;
+        ctx.fillStyle = '#090712';
+        ctx.fillRect(bx, by, 32, 5);
+        ctx.fillStyle = '#f26d7d';
+        ctx.fillRect(bx + 1, by + 1, Math.round(30 * hpRatio), 3);
+      }
+
+      // Qitou speech rendered via crisp HTML overlay
+    }
+
+    // Sync crisp HTML speech overlays
+    const zEl = document.getElementById('zeusSpeechEl');
+    if (z.speechTimer > 0 && z.speech) {
+      zEl.textContent = z.speech;
+      zEl.style.left = clamp(((z.x + 20) / W) * 100, 22, 78) + '%';
+      zEl.style.top = clamp(((z.y - 6) / H) * 100, 18, 76) + '%';
+      zEl.style.display = 'block';
+    } else {
+      zEl.style.display = 'none';
+    }
+    const qEl = document.getElementById('qitouSpeechEl');
+    if (q.active && q.speechTimer > 0 && q.speech) {
+      qEl.textContent = q.speech;
+      qEl.style.left = clamp(((q.x + 18) / W) * 100, 24, 80) + '%';
+      qEl.style.top = clamp(((q.y - 14) / H) * 100, 18, 76) + '%';
+      qEl.style.display = 'block';
+    } else {
+      qEl.style.display = 'none';
+    }
+  }
+
+  function renderVFX() {
+    // Active weapon effects
+    runtime.vfx.forEach(v => {
+      const p = clamp(v.t / v.dur, 0, 1);
+      if (v.type === 'lightning') {
+        ctx.strokeStyle = p < 0.5 ? '#fff6b0' : '#f5c451';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(v.toX, 0);
+        ctx.lineTo(v.toX - 8, v.toY * 0.35);
+        ctx.lineTo(v.toX + 8, v.toY * 0.65);
+        ctx.lineTo(v.toX, v.toY);
+        ctx.stroke();
+      } else if (v.type === 'water') {
+        const cx = v.fromX + (v.toX - v.fromX) * p;
+        const cy = v.fromY + (v.toY - v.fromY) * p - Math.sin(p * Math.PI) * 18;
+        ctx.fillStyle = '#7ec8e3';
+        ctx.fillRect(cx - 8, cy - 3, 16, 6);
+        ctx.fillStyle = '#e0f7ff';
+        ctx.fillRect(cx - 4, cy - 2, 8, 3);
+      } else if (v.type === 'box') {
+        const cy = -20 + (v.toY - (-20)) * p;
+        ctx.fillStyle = '#c98e49';
+        ctx.fillRect(v.toX - 14, cy - 12, 28, 22);
+        ctx.strokeStyle = '#6e4519';
+        ctx.strokeRect(v.toX - 14, cy - 12, 28, 22);
+      } else if (v.type === 'catnip') {
+        ctx.fillStyle = 'rgba(107, 224, 166, 0.55)';
+        const r = 8 + p * 22;
+        ctx.fillRect(v.toX - r, v.toY - r * 0.6, r * 2, r * 1.2);
+      } else if (v.type === 'laser') {
+        ctx.strokeStyle = '#ff5c77';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(v.fromX, v.fromY);
+        ctx.lineTo(v.toX, v.toY);
+        ctx.stroke();
+        ctx.fillStyle = '#ff2a4b';
+        ctx.fillRect(v.toX - 3, v.toY - 3, 6, 6);
+      } else if (v.type === 'superbeam') {
+        const h = Math.round(16 + Math.sin(p * Math.PI) * 18);
+        ctx.fillStyle = 'rgba(245, 196, 81, 0.35)';
+        ctx.fillRect(v.fromX, v.fromY - h, W - v.fromX, h * 2);
+        ctx.fillStyle = '#7ec8e3';
+        ctx.fillRect(v.fromX, v.fromY - Math.round(h * 0.65), W - v.fromX, Math.round(h * 1.3));
+        ctx.fillStyle = '#fff6b0';
+        ctx.fillRect(v.fromX, v.fromY - Math.round(h * 0.3), W - v.fromX, Math.round(h * 0.6));
+      } else if (v.type === 'punch') {
+        const cx = v.fromX + (v.toX - v.fromX) * p;
+        ctx.fillStyle = '#f28cb1';
+        ctx.fillRect(cx - 5, v.toY - 6, 10, 10);
+        ctx.fillStyle = '#fff6b0';
+        ctx.fillRect(cx - 2, v.toY - 3, 4, 4);
+      }
+    });
+
+    // Particles
+    runtime.particles.forEach(pt => {
+      ctx.fillStyle = pt.color;
+      const x = Math.round(pt.x), y = Math.round(pt.y);
+      if (pt.shape === 'heart') {
+        ctx.fillRect(x, y, 2, 2);
+        ctx.fillRect(x + 3, y, 2, 2);
+        ctx.fillRect(x, y + 2, 5, 2);
+        ctx.fillRect(x + 1, y + 4, 3, 2);
+      } else if (pt.shape === 'star') {
+        ctx.fillRect(x, y - 2, 2, 6);
+        ctx.fillRect(x - 2, y, 6, 2);
+      } else {
+        ctx.fillRect(x, y, 3, 3);
+      }
+    });
+  }
+
+  // =========================================================================
+  // 10. MAIN GAME LOOP (60fps Fixed-Step Friendly)
+  // =========================================================================
+  let lastTs = 0;
+  let rafId = null;
+
+  function step(dt) {
+    runtime.t += dt;
+    // Automatic 4-Phase Day/Night Cycle (every 22s advances phase; Dawn advances Day)
+    runtime.phaseTimer += dt;
+    if (runtime.phaseTimer >= 22) {
+      runtime.phaseTimer = 0;
+      const curIdx = TIME_PHASES.findIndex(p => p.id === state.timePhase);
+      const nextPhase = TIME_PHASES[(curIdx + 1) % TIME_PHASES.length];
+      state.timePhase = nextPhase.id;
+      if (nextPhase.id === 'dawn') {
+        state.day += 1;
+        state.fish += 20;
+        addDiary(`🌅 迎來天堂第 ${state.day} 天晨曦，宙斯收到 20 條晨光小魚乾！`);
+        checkStoryUnlocks();
+      }
+      updateUI();
+      saveState();
+    }
+
+    // Dynamic Weather Change (every 38s)
+    runtime.weatherTimer += dt;
+    if (runtime.weatherTimer >= 38) {
+      runtime.weatherTimer = 0;
+      const nextW = WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
+      if (nextW.id !== state.weather) {
+        state.weather = nextW.id;
+        showToast(`天堂天氣變為「${nextW.label}」：${nextW.buff}`);
+        addDiary(`天氣變化：${nextW.label}（${nextW.buff}）`);
+        updateUI();
+        saveState();
+      }
+    }
+
+    // Animate Weather Particles
+    if (state.weather === 'rain') {
+      runtime.rainDrops.forEach(d => {
+        d.x -= 28 * dt;
+        d.y += d.spd * dt;
+        if (d.y > 158) { d.y = -4; d.x = Math.random() * (W + 40); }
+        if (d.x < -4) d.x = W + 10;
+      });
+    } else if (state.weather === 'snow') {
+      state.stats.fluff = clamp(state.stats.fluff + dt * 0.25, 0, 100);
+      state.stats.mood = clamp(state.stats.mood + dt * 0.16, 0, 100);
+      runtime.snowFlakes.forEach(fl => {
+        fl.x += Math.sin(runtime.t * 1.5 + fl.y * 0.05) * 10 * dt;
+        fl.y += fl.spd * dt;
+        if (fl.y > 158) { fl.y = -4; fl.x = Math.random() * W; }
+      });
+    } else if (state.weather === 'meteor') {
+      if (Math.random() < dt * 1.4 && runtime.meteors.length < 4) {
+        runtime.meteors.push({ x: 80 + Math.random() * 240, y: 8 + Math.random() * 45, life: 0.7 });
+      }
+      runtime.meteors = runtime.meteors.filter(m => {
+        m.x -= 130 * dt;
+        m.y += 72 * dt;
+        m.life -= dt;
+        return m.life > 0;
+      });
+    }
+
+    // Gentle periodic Adventure pulse in peaceful mode
+    if (!runtime.sf.active && !runtime.advWaiting) {
+      runtime.advEventTimer -= dt;
+      if (runtime.advEventTimer <= 0) {
+        runtime.advWaiting = true;
+        runtime.advEventTimer = 42;
+        const advBtn = document.getElementById('btnAdventure');
+        if (advBtn) advBtn.classList.add('adv-pulse');
+        showToast('🎲 雲端發現新的「天堂奇遇」！快點按鈕看看發生什麼事！');
+      }
+    }
+
+    // Gentle stat decay
+    state.stats.hunger = clamp(state.stats.hunger - dt * 0.22, 0, 100);
+    state.stats.mood = clamp(state.stats.mood - dt * 0.14, 0, 100);
+    state.stats.energy = clamp(state.stats.energy - dt * 0.12, 0, 100);
+    state.stats.fluff = clamp(state.stats.fluff - dt * 0.10, 0, 100);
+
+    // Cloud drift
+    runtime.clouds.forEach(c => {
+      c.x -= c.s * dt;
+      if (c.x + c.w < -10) c.x = W + 12;
+    });
+
+    // Zeus autonomous movement & cute chatter
+    const z = runtime.zeus;
+    if (z.speechTimer > 0) z.speechTimer -= dt;
+    if (z.actionTimer > 0) {
+      z.actionTimer -= dt;
+      if (z.actionTimer <= 0) z.action = 'idle';
+    } else {
+      z.walkTimer -= dt;
+      if (z.walkTimer <= 0) {
+        z.walkTimer = 2.8 + Math.random() * 3.0;
+        z.targetX = runtime.qitou.active ? clamp(70 + Math.random() * 45, 42, 130) : clamp(38 + Math.random() * 170, 38, 210);
+        if (Math.random() < 0.35 && !runtime.qitou.active) {
+          setZeusSpeech(ZEUS_CHATS[Math.floor(Math.random() * ZEUS_CHATS.length)], 3.0);
+        }
+      }
+      const dx = z.targetX - z.x;
+      if (Math.abs(dx) > 2) {
+        z.action = 'walk';
+        z.dir = dx > 0 ? 1 : -1;
+        z.x += Math.sign(dx) * Math.min(Math.abs(dx), 30 * dt);
+      } else {
+        z.action = 'idle';
+      }
+    }
+
+    // Street Fighter Battle Mode Update
+    if (runtime.sf.active) {
+      stepStreetFighter(dt);
+      runtime.vfx = runtime.vfx.filter(v => { v.t += dt; return v.t < v.dur; });
+      runtime.particles = runtime.particles.filter(pt => {
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 48 * dt; pt.life -= dt;
+        return pt.life > 0;
+      });
+      if (runtime.shake > 0) runtime.shake = Math.max(0, runtime.shake - dt);
+      return;
+    }
+
+    // Threat buildup & Qitou raid AI
+    const q = runtime.qitou;
+    if (!q.active) {
+      const threatRate = state.weather === 'rain' ? 1.4 : 2.8;
+      runtime.threat = clamp(runtime.threat + dt * threatRate, 0, 100);
+      if (runtime.threat >= 100) {
+        startQitouRaid(false);
+      }
+    } else {
+      if (q.speechTimer > 0) q.speechTimer -= dt;
+      if (q.hitTimer > 0) q.hitTimer -= dt;
+
+      if (q.phase === 'entering') {
+        q.x -= 64 * dt;
+        if (q.x <= 212) {
+          q.x = 212;
+          q.phase = 'bullying';
+        }
+      } else if (q.phase === 'bullying') {
+        // Slowly creep closer to Zeus
+        if (!q.trappedBox && !q.dizzy) {
+          q.x = Math.max(z.x + 52, q.x - 10 * dt);
+        }
+        q.bullyTick += dt;
+        if (q.bullyTick >= 3.2) {
+          q.bullyTick = 0;
+          if (!q.trappedBox && !q.dizzy) {
+            state.stats.mood = clamp(state.stats.mood - 5, 0, 100);
+            state.stats.fluff = clamp(state.stats.fluff - 4, 0, 100);
+            setQitouSpeech(QITOU_TAUNTS[Math.floor(Math.random() * QITOU_TAUNTS.length)], 2.4);
+            AudioEngine.tone(260, 0.08, 'sawtooth', 0.05, 0, 190);
+          } else {
+            q.trappedBox = false;
+            q.dizzy = false;
+          }
+        }
+
+        // Auto-defense passive trigger if any equipped item has auto:true
+        const autoItem = getEquippedItems().find(i => i.auto && runtime.t >= (runtime.cooldowns[i.id] || 0));
+        if (autoItem) {
+          q.autoTick -= dt;
+          if (q.autoTick <= 0) {
+            q.autoTick = 2.8;
+            fireCounterItem(autoItem.id, true);
+          }
+        }
+      } else if (q.phase === 'fleeing') {
+        q.x += 135 * dt;
+        q.y -= 55 * dt;
+        if (q.x > W + 30 || q.y < -40) {
+          q.active = false;
+          q.phase = 'gone';
+          q.y = 122;
+          updateUI();
+        }
+      }
+    }
+
+    // Update VFX & Particles
+    runtime.vfx = runtime.vfx.filter(v => {
+      v.t += dt;
+      return v.t < v.dur;
+    });
+    runtime.particles = runtime.particles.filter(pt => {
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vy += 48 * dt;
+      pt.life -= dt;
+      return pt.life > 0;
+    });
+    if (runtime.shake > 0) runtime.shake = Math.max(0, runtime.shake - dt);
+  }
+
+  function stepStreetFighter(dt) {
+    const sf = runtime.sf;
+    const fz = sf.zeus;
+    const fq = sf.qitou;
+    const groundY = 128;
+
+    if (runtime.zeus.speechTimer > 0) runtime.zeus.speechTimer -= dt;
+    if (runtime.qitou.speechTimer > 0) runtime.qitou.speechTimer -= dt;
+    if (sf.comboTimer > 0) {
+      sf.comboTimer -= dt;
+      if (sf.comboTimer <= 0) sf.combo = 0;
+    }
+
+    if (sf.hitstop > 0) {
+      sf.hitstop -= dt;
+      return;
+    }
+
+    if (sf.phase === 'intro') {
+      sf.phaseTimer -= dt;
+      if (sf.phaseTimer <= 0) {
+        sf.phase = 'fight';
+        sf.bannerText = '';
+      }
+      return;
+    }
+
+    if (sf.phase === 'ko_win' || sf.phase === 'ko_lose') {
+      sf.phaseTimer -= dt;
+      if (sf.phase === 'ko_win') {
+        fq.x += fq.vx * dt;
+        fq.y += fq.vy * dt;
+        fq.vy += 260 * dt;
+      }
+      if (sf.phaseTimer <= 0) {
+        sf.active = false;
+        runtime.qitou.active = false;
+        runtime.qitou.phase = 'gone';
+        updateUI();
+      }
+      return;
+    }
+
+    // Round countdown
+    sf.timer = Math.max(0, sf.timer - dt * 0.7);
+    if (sf.timer <= 0) {
+      sfFinishBattle(fz.hp >= fq.hp, '時間到判定');
+      return;
+    }
+
+    // --- ZEUS FIGHTER UPDATE ---
+    if (fz.invuln > 0) fz.invuln -= dt;
+    if (fz.stateTimer > 0) {
+      fz.stateTimer -= dt;
+      if (fz.state === 'shoryu') {
+        // Check rising uppercut hit against Qitou (huge anti-air bonus!)
+        if (!fz.didHit && Math.abs((fz.x + 22) - (fq.x + 18)) < 42 && Math.abs(fz.y - fq.y) < 48) {
+          fz.didHit = true;
+          const antiAir = fq.y < groundY - 6 || fq.state === 'leap';
+          const dmg = (antiAir ? 34 : 24) + Math.round((state.level - 1) * 2);
+          if (antiAir) setZeusSpeech('完美對空！升龍破招！🔥', 1.6);
+          sfDamageQitou(dmg, 85, -145, '升龍拳', '#ff8c42');
+        }
+      } else if (fz.state === 'tatsu') {
+        // Multi-hit hurricane kick!
+        if (fz.tatsuHits < 3 && Math.abs((fz.x + 20) - (fq.x + 18)) < 38) {
+          const expectedHit = Math.floor(((0.56 - fz.stateTimer) / 0.16)) + 1;
+          if (expectedHit > fz.tatsuHits) {
+            fz.tatsuHits = expectedHit;
+            const dmg = 10 + Math.round((state.level - 1));
+            sfDamageQitou(dmg, 36, -24, '短腿旋風腳', '#a98bff');
+          }
+        }
+      }
+      if (fz.stateTimer <= 0) {
+        fz.state = 'idle';
+        fz.vx = 0;
+      }
+    } else {
+      fz.blocking = sf.input.block;
+      if (fz.blocking) {
+        fz.state = 'block';
+        fz.vx = 0;
+      } else if (sf.input.left) {
+        fz.state = 'walk';
+        fz.vx = -88;
+      } else if (sf.input.right) {
+        fz.state = 'walk';
+        fz.vx = 88;
+      } else {
+        fz.state = 'idle';
+        fz.vx = 0;
+      }
+    }
+
+    fz.x = clamp(fz.x + fz.vx * dt, 18, W - 78);
+    fz.y += fz.vy * dt;
+    if (fz.y < groundY) {
+      fz.vy += 420 * dt;
+    } else {
+      fz.y = groundY;
+      fz.vy = 0;
+    }
+
+    // --- QITOU AI FIGHTER UPDATE ---
+    if (fq.stateTimer > 0) {
+      fq.stateTimer -= dt;
+      if (fq.state === 'telegraph' && fq.stateTimer <= 0) {
+        fq.didHit = false;
+        if (fq.nextAttack === 'leap') {
+          fq.state = 'leap';
+          fq.stateTimer = 0.65;
+          fq.vx = -155;
+          fq.vy = -145;
+          setQitouSpeech('德文飛撲抓！！🐾', 1.2);
+          AudioEngine.tone(420, 0.09, 'sawtooth', 0.06, 0, 240);
+        } else if (fq.nextAttack === 'spit') {
+          fq.state = 'spit';
+          fq.stateTimer = 0.42;
+          fq.vx = 0;
+          sf.projectiles.push({
+            owner: 'qitou',
+            x: fq.x - 4,
+            y: fq.y + 18,
+            vx: -148,
+            dmg: 14,
+            kind: 'hairball',
+            color: '#c06cff'
+          });
+          setQitouSpeech('卑鄙毛球彈！！🟣', 1.2);
+          AudioEngine.tone(310, 0.10, 'sawtooth', 0.06, 0, 170);
+        } else {
+          fq.state = 'scratch';
+          fq.stateTimer = 0.46;
+          fq.vx = -150;
+          setQitouSpeech('連環貓掌抓！！', 1.2);
+          AudioEngine.tone(500, 0.08, 'square', 0.06, 0, 300);
+        }
+      } else if ((fq.state === 'leap' || fq.state === 'scratch') && !fq.didHit) {
+        if (Math.abs((fq.x + 16) - (fz.x + 20)) < 34 && Math.abs(fq.y - fz.y) < 38) {
+          fq.didHit = true;
+          sfHitZeus(fq.state === 'leap' ? 16 : 13);
+        }
+      } else if (fq.stateTimer <= 0) {
+        fq.state = 'idle';
+        fq.vx = 0;
+        fq.trappedBox = false;
+        fq.dizzy = false;
+        fq.aiCooldown = 0.75 + Math.random() * 0.65;
+      }
+    } else {
+      // Neutral positioning & attack selection
+      const dist = fq.x - fz.x;
+      fq.aiCooldown -= dt;
+      if (dist > 155) {
+        fq.vx = -56;
+        fq.state = 'walk';
+      } else if (dist < 62) {
+        fq.vx = 48;
+        fq.state = 'walk';
+      } else {
+        fq.vx = 0;
+        fq.state = 'idle';
+      }
+      if (fq.aiCooldown <= 0) {
+        fq.vx = 0;
+        fq.state = 'telegraph';
+        fq.stateTimer = 0.68; // Clear telegraph window so player can block or shoryuken!
+        const roll = Math.random();
+        fq.nextAttack = dist > 130 ? (roll < 0.55 ? 'spit' : 'leap') : (roll < 0.5 ? 'scratch' : 'leap');
+        AudioEngine.tone(760, 0.06, 'square', 0.05);
+      }
+    }
+
+    fq.x = clamp(fq.x + fq.vx * dt, 48, W - 46);
+    fq.y += fq.vy * dt;
+    if (fq.y < groundY) {
+      fq.vy += 380 * dt;
+    } else {
+      fq.y = groundY;
+      fq.vy = 0;
+    }
+
+    // Keep fighters from overlapping completely
+    if (fq.x < fz.x + 26 && fq.state !== 'leap' && fz.state !== 'shoryu') {
+      fq.x = Math.min(W - 46, fz.x + 26);
+    }
+
+    // --- PROJECTILES (Hadouken vs Hairball clash!) ---
+    for (let i = sf.projectiles.length - 1; i >= 0; i--) {
+      const pr = sf.projectiles[i];
+      pr.x += pr.vx * dt;
+      if (pr.x < -16 || pr.x > W + 16) {
+        sf.projectiles.splice(i, 1);
+        continue;
+      }
+      // Projectile clash
+      let clashed = false;
+      for (let j = i - 1; j >= 0; j--) {
+        const other = sf.projectiles[j];
+        if (other.owner !== pr.owner && Math.abs(other.x - pr.x) < 16) {
+          spawnParticles((pr.x + other.x) / 2, pr.y, '#fff6b0', 12, 'star');
+          AudioEngine.block();
+          sf.projectiles.splice(i, 1);
+          sf.projectiles.splice(j, 1);
+          i--;
+          clashed = true;
+          break;
+        }
+      }
+      if (clashed) continue;
+
+      if (pr.owner === 'zeus' && Math.abs(pr.x - (fq.x + 18)) < 22 && Math.abs(pr.y - (fq.y + 18)) < 26) {
+        sf.projectiles.splice(i, 1);
+        sfDamageQitou(pr.dmg, 42, -25, '波動拳', '#7ec8e3');
+      } else if (pr.owner === 'qitou' && Math.abs(pr.x - (fz.x + 20)) < 20 && Math.abs(pr.y - (fz.y + 18)) < 26) {
+        sf.projectiles.splice(i, 1);
+        sfHitZeus(pr.dmg);
+      }
+    }
+
+    // Auto-defense passive special item trigger during SF fight
+    const autoItem = getEquippedItems().find(i => i.auto && runtime.t >= (runtime.cooldowns[i.id] || 0));
+    if (autoItem) {
+      sf.autoTick -= dt;
+      if (sf.autoTick <= 0) {
+        sf.autoTick = 3.2;
+        fireCounterItem(autoItem.id, true);
+      }
+    }
+
+    runtime.qitou.x = fq.x;
+    runtime.qitou.y = fq.y;
+    runtime.qitou.hp = fq.hp;
+  }
+
+  function sfHitZeus(dmg) {
+    const sf = runtime.sf;
+    const fz = sf.zeus;
+    if (fz.invuln > 0 || sf.phase !== 'fight') return;
+
+    if (fz.blocking || fz.state === 'block') {
+      // Successful Block / Parry!
+      AudioEngine.block();
+      fz.sp = clamp(fz.sp + 22, 0, 100);
+      fz.x = clamp(fz.x - 10, 18, W - 78);
+      spawnParticles(fz.x + 34, fz.y + 18, '#6be0a6', 10, 'star');
+      setZeusSpeech('完美格擋！BLOCK！🛡️', 1.3);
+      if (sf.qitou.state === 'scratch' || sf.qitou.state === 'leap') {
+        sf.qitou.state = 'stunned';
+        sf.qitou.stateTimer = 0.85;
+        sf.qitou.vx = 45;
+      }
+      return;
+    }
+
+    fz.hp = Math.max(0, fz.hp - dmg);
+    fz.state = 'hurt';
+    fz.stateTimer = 0.30;
+    fz.vx = -48;
+    sf.combo = 0;
+    runtime.shake = 0.22;
+    AudioEngine.hit();
+    spawnParticles(fz.x + 18, fz.y + 18, '#f26d7d', 10, 'px');
+
+    if (fz.hp <= 0) {
+      sfFinishBattle(false);
+    }
+  }
+
+  function renderStreetFighterScene() {
+    const sf = runtime.sf;
+    const fz = sf.zeus;
+    const fq = sf.qitou;
+
+    // Dramatic Arcade Colosseum Backdrop
+    const bands = ['#140d28', '#22143e', '#351c54', '#4a2564', '#63336e'];
+    const bandH = Math.ceil(165 / bands.length);
+    bands.forEach((col, i) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(0, i * bandH, W, bandH + 1);
+    });
+
+    // Heaven Pillars in background
+    [32, 92, 224, 282].forEach(px => {
+      ctx.fillStyle = '#382a59';
+      ctx.fillRect(px, 66, 14, 92);
+      ctx.fillStyle = '#53417d';
+      ctx.fillRect(px + 2, 66, 4, 92);
+      ctx.fillStyle = '#f5c451';
+      ctx.fillRect(px - 2, 62, 18, 4);
+    });
+
+    // Arena Cloud Ring Floor
+    ctx.fillStyle = '#3a2d61';
+    ctx.fillRect(0, 158, W, H - 158);
+    ctx.fillStyle = '#58478a';
+    ctx.fillRect(0, 158, W, 6);
+    ctx.fillStyle = '#f5c451';
+    ctx.fillRect(0, 164, W, 2);
+
+    // Classic Street Fighter II Top Health Bars
+    const zRatio = clamp(fz.hp / fz.maxHp, 0, 1);
+    const qRatio = clamp(fq.hp / fq.maxHp, 0, 1);
+
+    // Left HP (Zeus - drains from left toward center like SF2!)
+    ctx.fillStyle = '#090712';
+    ctx.fillRect(10, 10, 122, 13);
+    ctx.fillStyle = '#a82236';
+    ctx.fillRect(12, 12, 118, 9);
+    ctx.fillStyle = '#f5c451';
+    const zBarW = Math.round(118 * zRatio);
+    ctx.fillRect(12 + (118 - zBarW), 12, zBarW, 9);
+
+    // Right HP (Qitou)
+    ctx.fillStyle = '#090712';
+    ctx.fillRect(188, 10, 122, 13);
+    ctx.fillStyle = '#a82236';
+    ctx.fillRect(190, 12, 118, 9);
+    ctx.fillStyle = '#f5c451';
+    ctx.fillRect(190, 12, Math.round(118 * qRatio), 9);
+
+    // Center KO Badge & Timer
+    ctx.fillStyle = '#f26d7d';
+    ctx.fillRect(136, 8, 48, 17);
+    ctx.fillStyle = '#090712';
+    ctx.fillRect(138, 10, 44, 13);
+    ctx.fillStyle = '#fff6b0';
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(Math.ceil(sf.timer)).padStart(2, '0'), 160, 20);
+    ctx.textAlign = 'left';
+
+    // Fighter Nameplates
+    ctx.font = 'bold 9px monospace';
+    ctx.fillStyle = '#fff6b0';
+    ctx.fillText('ZEUS 宙斯', 12, 32);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ffd0d6';
+    ctx.fillText('QITOU 柒頭', 308, 32);
+    ctx.textAlign = 'left';
+
+    // Zeus SUPER SP Gauge (0-100%)
+    const spRatio = clamp(fz.sp / 100, 0, 1);
+    ctx.fillStyle = '#090712';
+    ctx.fillRect(10, 36, 96, 7);
+    ctx.fillStyle = spRatio >= 1 ? (Math.floor(runtime.t * 10) % 2 === 0 ? '#fff6b0' : '#f5c451') : '#7ec8e3';
+    ctx.fillRect(11, 37, Math.round(94 * spRatio), 5);
+    ctx.font = 'bold 8px monospace';
+    ctx.fillStyle = spRatio >= 1 ? '#fff6b0' : '#a49bc6';
+    ctx.fillText(spRatio >= 1 ? 'SUPER MAX!' : `SP ${Math.round(fz.sp)}%`, 110, 42);
+
+    // Combo Counter
+    if (sf.combo >= 2) {
+      ctx.fillStyle = '#f5c451';
+      ctx.font = 'bold 13px monospace';
+      ctx.fillText(`${sf.combo} HITS!`, 14, 52);
+    }
+
+    // Shadows
+    ctx.fillStyle = 'rgba(9, 7, 18, 0.45)';
+    ctx.fillRect(Math.round(fz.x) + 6, 164, 28, 4);
+    ctx.fillRect(Math.round(fq.x) + 6, 164, 26, 4);
+
+    // Draw Zeus Fighter
+    let zMat = ZEUS_IDLE_1;
+    let zFlip = false;
+    if (fz.state === 'walk') zMat = Math.floor(runtime.t * 10) % 2 === 0 ? ZEUS_IDLE_1 : ZEUS_WALK_2;
+    else if (fz.state === 'hadou' || fz.state === 'shoryu') zMat = ZEUS_ATTACK;
+    else if (fz.state === 'tatsu') {
+      zMat = ZEUS_ATTACK;
+      zFlip = Math.floor(runtime.t * 22) % 2 === 0; // Rapid hurricane spin!
+    }
+    drawSprite(zMat, ZEUS_PAL, fz.x, fz.y, 2, zFlip);
+    drawZeusCosmetic(fz.x, fz.y, zFlip);
+
+    // Block Shield Aura
+    if (fz.state === 'block' || fz.blocking) {
+      ctx.strokeStyle = '#6be0a6';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(Math.round(fz.x) + 34, Math.round(fz.y) + 6, 6, 26);
+    }
+    // Shoryuken Flame Trail
+    if (fz.state === 'shoryu') {
+      ctx.fillStyle = '#ff8c42';
+      ctx.fillRect(Math.round(fz.x) + 28, Math.round(fz.y) - 6, 8, 18);
+      ctx.fillStyle = '#fff6b0';
+      ctx.fillRect(Math.round(fz.x) + 30, Math.round(fz.y) - 4, 4, 12);
+    }
+    // Tatsumaki Spin Wind Rings
+    if (fz.state === 'tatsu') {
+      ctx.strokeStyle = '#a98bff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(Math.round(fz.x) - 4, Math.round(fz.y) + 14, 48, 12);
+    }
+
+    // Draw Qitou Fighter
+    let qMat = Math.floor(runtime.t * 8) % 2 === 0 ? QITOU_FRAME_1 : QITOU_FRAME_2;
+    if (fq.state === 'hurt' || fq.state === 'ko' || fq.state === 'stunned') qMat = QITOU_HIT;
+    drawSprite(qMat, QITOU_PAL, fq.x, fq.y, 2, true);
+
+    // Telegraph "!" Danger Marker above Qitou so player knows when to Block or Shoryuken!
+    if (fq.state === 'telegraph') {
+      ctx.fillStyle = '#f26d7d';
+      ctx.fillRect(Math.round(fq.x) + 12, Math.round(fq.y) - 16, 16, 13);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('!', Math.round(fq.x) + 20, Math.round(fq.y) - 6);
+      ctx.textAlign = 'left';
+    }
+
+    if (fq.trappedBox) {
+      ctx.fillStyle = 'rgba(185, 130, 65, 0.85)';
+      ctx.fillRect(Math.round(fq.x) + 2, Math.round(fq.y) + 14, 34, 24);
+      ctx.strokeStyle = '#6e4519';
+      ctx.strokeRect(Math.round(fq.x) + 3, Math.round(fq.y) + 15, 32, 22);
+    }
+
+    // Draw Projectiles (Hadouken / Hairball)
+    sf.projectiles.forEach(pr => {
+      const px = Math.round(pr.x), py = Math.round(pr.y);
+      if (pr.kind === 'hadou') {
+        ctx.fillStyle = '#7ec8e3';
+        ctx.fillRect(px - 10, py - 5, 18, 10);
+        ctx.fillStyle = '#e6fbff';
+        ctx.fillRect(px - 4, py - 3, 10, 6);
+        ctx.fillStyle = '#f5c451';
+        ctx.fillRect(px + 2, py - 2, 4, 4);
+      } else {
+        ctx.fillStyle = '#9c4dff';
+        ctx.fillRect(px - 6, py - 5, 12, 10);
+        ctx.fillStyle = '#1b1026';
+        ctx.fillRect(px - 3, py - 2, 6, 4);
+      }
+    });
+
+    // Arcade Round / KO Banner
+    if (sf.bannerText) {
+      ctx.fillStyle = 'rgba(9, 7, 18, 0.82)';
+      ctx.fillRect(28, 76, W - 56, 32);
+      ctx.strokeStyle = '#f5c451';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(28, 76, W - 56, 32);
+      ctx.fillStyle = '#fff6b0';
+      ctx.font = 'bold 14px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(sf.bannerText, W / 2, 97);
+      ctx.textAlign = 'left';
+    }
+
+    // Sync crisp HTML speech overlays in SF mode
+    const zEl = document.getElementById('zeusSpeechEl');
+    if (runtime.zeus.speechTimer > 0 && runtime.zeus.speech) {
+      zEl.textContent = runtime.zeus.speech;
+      zEl.style.left = clamp(((fz.x + 20) / W) * 100, 22, 78) + '%';
+      zEl.style.top = clamp(((fz.y - 6) / H) * 100, 26, 76) + '%';
+      zEl.style.display = 'block';
+    } else {
+      zEl.style.display = 'none';
+    }
+    const qEl = document.getElementById('qitouSpeechEl');
+    if (runtime.qitou.speechTimer > 0 && runtime.qitou.speech) {
+      qEl.textContent = runtime.qitou.speech;
+      qEl.style.left = clamp(((fq.x + 18) / W) * 100, 24, 80) + '%';
+      qEl.style.top = clamp(((fq.y - 16) / H) * 100, 26, 76) + '%';
+      qEl.style.display = 'block';
+    } else {
+      qEl.style.display = 'none';
+    }
+  }
+
+  function render() {
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    if (runtime.shake > 0) {
+      const sx = Math.round((Math.random() - 0.5) * 6);
+      const sy = Math.round((Math.random() - 0.5) * 6);
+      ctx.translate(sx, sy);
+    }
+    if (runtime.sf.active) {
+      renderStreetFighterScene();
+    } else {
+      renderBackground();
+      renderActors();
+    }
+    renderVFX();
+    ctx.restore();
+  }
+
+  let uiSyncAccum = 0;
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    step(dt);
+    render();
+
+    uiSyncAccum += dt;
+    if (uiSyncAccum >= 0.25) {
+      uiSyncAccum = 0;
+      updateLiveHud();
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  // =========================================================================
+  // 11. DOM UI RENDERING
+  // =========================================================================
+  function updateLiveHud() {
+    document.getElementById('barHunger').style.width = Math.round(state.stats.hunger) + '%';
+    document.getElementById('numHunger').textContent = Math.round(state.stats.hunger);
+    document.getElementById('barMood').style.width = Math.round(state.stats.mood) + '%';
+    document.getElementById('numMood').textContent = Math.round(state.stats.mood);
+    document.getElementById('barEnergy').style.width = Math.round(state.stats.energy) + '%';
+    document.getElementById('numEnergy').textContent = Math.round(state.stats.energy);
+    document.getElementById('barFluff').style.width = Math.round(state.stats.fluff) + '%';
+    document.getElementById('numFluff').textContent = Math.round(state.stats.fluff);
+
+    const threatPct = Math.round(runtime.threat);
+    document.getElementById('uiThreatFill').style.width = threatPct + '%';
+    const threatTag = document.getElementById('uiThreatTag');
+    const stateTag = document.getElementById('uiStateTag');
+    const q = runtime.qitou;
+
+    const sfActive = runtime.sf.active;
+    document.getElementById('sfPad').classList.toggle('active', sfActive);
+    document.getElementById('careSection').style.display = sfActive ? 'none' : 'block';
+    document.querySelector('.canvas-hud-top').style.display = sfActive ? 'none' : 'flex';
+    document.getElementById('uiTapHint').textContent = sfActive
+      ? 'A/D 移動 • S 防禦 • J 波動拳 • K 升龍拳 • L 旋風腳 • 1-4 道具'
+      : '點擊宙斯摸頭 • 柒頭來襲自動切換街霸模式';
+
+    if (sfActive) {
+      document.getElementById('battleBar').classList.add('active-raid');
+      const hpEl = document.getElementById('uiQitouHpText');
+      hpEl.style.display = 'inline';
+      hpEl.textContent = `宙斯 HP ${runtime.sf.zeus.hp} vs 柒頭 HP ${runtime.sf.qitou.hp}`;
+      const superBtn = document.getElementById('btnSfSuper');
+      const superSub = document.getElementById('uiSuperSub');
+      const spVal = Math.round(runtime.sf.zeus.sp);
+      superBtn.disabled = spVal < 100;
+      superBtn.classList.toggle('ready', spVal >= 100);
+      superSub.textContent = spVal >= 100 ? 'U • 滿格可發射！' : `U • 集氣 ${spVal}%`;
+    } else {
+      threatTag.textContent = `👀 柒頭潛伏度 ${threatPct}%`;
+      threatTag.classList.remove('alert');
+      stateTag.classList.remove('alert');
+      document.getElementById('battleBar').classList.remove('active-raid');
+      document.getElementById('uiQitouHpText').style.display = 'none';
+      const actionMap = {
+        idle: '😇 宙斯正在雲朵發呆',
+        walk: '🐾 宙斯小短腿散步中',
+        happy: '💖 宙斯開心得呼嚕呼嚕',
+        eat: '🐟 宙斯大口吃罐罐中',
+        nap: '☁️ 宙斯在雲朵窩打盹',
+        attack: '⚡ 宙斯施展天神威嚴！',
+        startled: '🙀 宙斯警戒中！'
+      };
+      stateTag.textContent = actionMap[runtime.zeus.action] || '😇 天堂日常中';
+    }
+
+    // Update cooldown visual on hotbar buttons
+    document.querySelectorAll('.weapon-slot[data-item-id]').forEach(btn => {
+      const id = btn.getAttribute('data-item-id');
+      const rem = (runtime.cooldowns[id] || 0) - runtime.t;
+      const meta = btn.querySelector('.w-meta');
+      if (rem > 0.05) {
+        btn.disabled = true;
+        if (meta) meta.textContent = `充能 ${rem.toFixed(1)}s`;
+      } else {
+        btn.disabled = false;
+        const item = state.items.find(i => i.id === id);
+        if (meta && item) meta.textContent = `威力 ${getItemPower(item)}`;
+      }
+    });
+  }
+
+  function renderHotbar() {
+    const grid = document.getElementById('hotbarGrid');
+    const equipped = getEquippedItems();
+    const hasAuto = equipped.some(i => i.auto);
+    document.getElementById('uiAutoDefenseLabel').textContent = hasAuto
+      ? '🛡️ 自動防禦：已啟用'
+      : '🛡️ 自動防禦：未裝備自動道具';
+
+    grid.innerHTML = equipped.map((item, idx) => `
+      <button type="button" class="px-btn weapon-slot ${runtime.qitou.active ? 'danger' : ''}" data-item-id="${item.id}">
+        <span class="keycap">${idx + 1}</span>
+        <span class="w-icon">${item.icon}</span>
+        <span class="w-name">${item.name}</span>
+        <span class="w-meta">威力 ${getItemPower(item)}</span>
+      </button>
+    `).join('');
+
+    grid.querySelectorAll('.weapon-slot').forEach(btn => {
+      btn.addEventListener('click', () => {
+        fireCounterItem(btn.getAttribute('data-item-id'), false);
+      });
+    });
+  }
+
+  function renderArsenal() {
+    const wrap = document.getElementById('tab-arsenal');
+    wrap.innerHTML = state.items.map(item => {
+      const power = getItemPower(item);
+      const upCost = Math.round((item.cost || 60) * 0.65 * item.level + 35);
+      const badges = [
+        item.unlocked ? `<span class="item-tag lv">Lv.${item.level}</span>` : `<span class="item-tag">未解鎖</span>`,
+        item.auto ? `<span class="item-tag">自動防禦</span>` : '',
+        item.custom ? `<span class="item-tag" style="color:var(--purple-hi);">熱更新</span>` : ''
+      ].join('');
+
+      let actionBtns = '';
+      if (!item.unlocked) {
+        actionBtns = `<button type="button" class="px-btn sm gold" data-act="buy" data-id="${item.id}">🐟 ${item.cost} 解鎖</button>`;
+      } else {
+        const eqLabel = item.equipped ? '✓ 已裝備' : '裝備上場';
+        const eqClass = item.equipped ? 'mint' : '';
+        const upBtn = item.level < 5
+          ? `<button type="button" class="px-btn sm gold" data-act="buy" data-id="${item.id}">⬆️ 強化 (${upCost}🐟)</button>`
+          : `<span class="item-tag lv">MAX</span>`;
+        actionBtns = `
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button type="button" class="px-btn sm ${eqClass}" data-act="equip" data-id="${item.id}">${eqLabel}</button>
+            ${upBtn}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="item-card ${item.equipped ? 'equipped' : ''} ${item.custom ? 'custom-item' : ''}">
+          <div class="item-top">
+            <div class="item-title-row"><span>${item.icon}</span><span>${item.name}</span></div>
+            <div style="display:flex; gap:4px;">${badges}</div>
+          </div>
+          <div class="item-desc">${item.desc}</div>
+          <div class="item-actions">
+            <span class="item-power">⚔️ 威力 ${power} • 冷卻 ${item.cooldown}s</span>
+            ${actionBtns}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    wrap.querySelectorAll('button[data-act]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const act = btn.getAttribute('data-act');
+        if (act === 'buy') buyOrUpgradeItem(id);
+        if (act === 'equip') toggleEquipItem(id);
+      });
+    });
+  }
+
+  function renderWardrobe() {
+    const grid = document.getElementById('wardrobeGrid');
+    grid.innerHTML = COSMETICS.map(c => {
+      const owned = state.ownedCosmetics.includes(c.id);
+      const worn = state.equippedCosmetic === c.id;
+      const btn = !owned
+        ? `<button type="button" class="px-btn sm gold" data-cos-act="buy" data-cos-id="${c.id}">🐟 ${c.cost} 購買</button>`
+        : worn
+          ? `<span class="item-tag lv" style="text-align:center;">✓ 穿戴中</span>`
+          : `<button type="button" class="px-btn sm mint" data-cos-act="wear" data-cos-id="${c.id}">換上造型</button>`;
+      return `
+        <div class="wardrobe-card ${worn ? 'worn' : ''}">
+          <div style="font-weight:800; font-size:12px;">${c.icon} ${c.name}</div>
+          <div style="font-size:10px; color:var(--text-muted); flex:1;">${c.perk}</div>
+          ${btn}
+        </div>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('button[data-cos-act]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-cos-id');
+        const act = btn.getAttribute('data-cos-act');
+        const cos = COSMETICS.find(x => x.id === id);
+        if (!cos) return;
+        if (act === 'buy') {
+          if (state.fish < cos.cost) {
+            showToast(`小魚乾不足！還差 ${cos.cost - state.fish} 條`);
+            return;
+          }
+          state.fish -= cos.cost;
+          state.ownedCosmetics.push(cos.id);
+          state.equippedCosmetic = cos.id;
+          AudioEngine.victory();
+          showToast(`👗 宙斯換上了「${cos.name}」！`, 'mint');
+          addDiary(`宙斯入手新造型【${cos.icon} ${cos.name}】！`, 'win');
+          if (state.ownedCosmetics.length >= 3) unlockAchievement('fashion');
+        } else {
+          state.equippedCosmetic = cos.id;
+          AudioEngine.coin();
+          showToast(`✨ 已換上「${cos.name}」`);
+        }
+        updateUI();
+        saveState();
+      });
+    });
+  }
+
+  function openStoryChapter(chId, isNewUnlock = false) {
+    const ch = STORY_CHAPTERS.find(c => c.id === chId);
+    if (!ch) return;
+    document.getElementById('storyModalTitle').textContent = `📜 ${ch.title}`;
+    document.getElementById('storyModalBody').innerHTML = ch.lines.map(l => `
+      <div>
+        ${l.who !== 'Narrator' ? `<div class="story-speaker">${l.who}</div>` : ''}
+        <div>${l.text}</div>
+      </div>
+    `).join('');
+    document.getElementById('btnStoryClaim').textContent = isNewUnlock ? '🎁 領取章節獎勵（+40 小魚乾）' : '✨ 關閉故事回顧';
+    document.getElementById('storyModal').classList.add('open');
+  }
+
+  function checkStoryUnlocks() {
+    let newlyUnlocked = null;
+    STORY_CHAPTERS.forEach(ch => {
+      if (!state.unlockedChapters.includes(ch.id) && ch.check()) {
+        state.unlockedChapters.push(ch.id);
+        state.fish += 40;
+        newlyUnlocked = ch;
+        addDiary(`📜 解鎖主線故事【${ch.title}】（獎勵 40 小魚乾）`, 'win');
+      }
+    });
+    if (newlyUnlocked) {
+      saveState();
+      renderStoryList();
+      if (!runtime.sf.active) {
+        AudioEngine.victory();
+        openStoryChapter(newlyUnlocked.id, true);
+      } else {
+        showToast(`📜 解鎖新故事【${newlyUnlocked.title}】！可至日記分頁回顧！`, 'mint');
+      }
+    }
+  }
+
+  function renderStoryList() {
+    document.getElementById('uiStoryCount').textContent = `${state.unlockedChapters.length}/${STORY_CHAPTERS.length}`;
+    const el = document.getElementById('storyList');
+    el.innerHTML = STORY_CHAPTERS.map(ch => {
+      const ok = state.unlockedChapters.includes(ch.id);
+      return `
+        <div class="story-row ${ok ? 'unlocked' : 'locked'}">
+          <span>${ok ? '📖 ' + ch.title : '🔒 ' + ch.title + '（' + ch.condText + '）'}</span>
+          ${ok ? `<button type="button" class="px-btn sm" data-story-id="${ch.id}">重溫</button>` : ''}
+        </div>
+      `;
+    }).join('');
+    el.querySelectorAll('button[data-story-id]').forEach(btn => {
+      btn.addEventListener('click', () => openStoryChapter(btn.getAttribute('data-story-id'), false));
+    });
+  }
+
+  function renderAchievements() {
+    document.getElementById('uiAchCount').textContent = `${state.achievements.length}/${ACHIEVEMENTS.length}`;
+    document.getElementById('achStrip').innerHTML = ACHIEVEMENTS.map(a => {
+      const ok = state.achievements.includes(a.id);
+      return `<span class="ach-badge ${ok ? 'unlocked' : ''}" title="${a.desc}">${a.icon} ${a.name}</span>`;
+    }).join('');
+  }
+
+  // --- Cloud Fishing Mini-Game ---
+  const fishing = { active: false, pos: 10, dir: 1, raf: null, lastTs: 0 };
+
+  function openFishingModal() {
+    AudioEngine.init();
+    const modal = document.getElementById('fishModal');
+    modal.classList.add('open');
+    startFishingRun();
+  }
+
+  function startFishingRun() {
+    fishing.active = true;
+    fishing.pos = 12;
+    fishing.dir = 1;
+    fishing.lastTs = 0;
+    document.getElementById('fishResultText').textContent = '浮標滑動中…瞄準黃金區按下收竿！';
+    document.getElementById('btnReelFish').disabled = false;
+    if (fishing.raf) cancelAnimationFrame(fishing.raf);
+    fishing.raf = requestAnimationFrame(tickFishing);
+  }
+
+  function tickFishing(ts) {
+    if (!fishing.active) return;
+    if (!fishing.lastTs) fishing.lastTs = ts;
+    const dt = Math.min(0.05, (ts - fishing.lastTs) / 1000);
+    fishing.lastTs = ts;
+    fishing.pos += fishing.dir * 115 * dt;
+    if (fishing.pos >= 96) { fishing.pos = 96; fishing.dir = -1; }
+    if (fishing.pos <= 4) { fishing.pos = 4; fishing.dir = 1; }
+    document.getElementById('fishCursor').style.left = fishing.pos + '%';
+    fishing.raf = requestAnimationFrame(tickFishing);
+  }
+
+  function reelFishing() {
+    if (!fishing.active) return;
+    fishing.active = false;
+    if (fishing.raf) cancelAnimationFrame(fishing.raf);
+    document.getElementById('btnReelFish').disabled = true;
+
+    const p = fishing.pos;
+    const resEl = document.getElementById('fishResultText');
+    if (p >= 44 && p <= 56) {
+      state.fish += 45;
+      gainXp(18);
+      AudioEngine.victory();
+      resEl.textContent = '🌟 大成功！釣到「天堂黃金大鮭魚」+45 小魚乾！';
+      addDiary('宙斯在雲端釣魚釣到黃金大鮭魚，賺進 45 條小魚乾！', 'win');
+      unlockAchievement('angler');
+    } else if (p >= 28 && p <= 72) {
+      state.fish += 18;
+      gainXp(8);
+      AudioEngine.coin();
+      resEl.textContent = '🐟 不錯喔！釣到「脆脆小魚乾」+18 小魚乾！';
+    } else {
+      state.fish += 4;
+      AudioEngine.tone(240, 0.14, 'sawtooth', 0.06, 0, 140);
+      resEl.textContent = '🧶 哎呀釣到一團柒頭掉的黑白捲毛球…安慰獎 +4 小魚乾！';
+    }
+    updateUI();
+    saveState();
+  }
+
+  function closeFishingModal() {
+    fishing.active = false;
+    if (fishing.raf) cancelAnimationFrame(fishing.raf);
+    document.getElementById('fishModal').classList.remove('open');
+  }
+
+  // --- Heaven Random Adventure Event ---
+  function openAdventureEvent() {
+    runtime.advWaiting = false;
+    runtime.advEventTimer = 42;
+    const advBtn = document.getElementById('btnAdventure');
+    if (advBtn) advBtn.classList.remove('adv-pulse');
+    AudioEngine.init();
+    const ev = HEAVEN_EVENTS[Math.floor(Math.random() * HEAVEN_EVENTS.length)];
+    document.getElementById('evTitle').textContent = ev.title;
+    document.getElementById('evDesc').textContent = ev.desc;
+    const wrap = document.getElementById('evChoices');
+    wrap.innerHTML = ev.choices.map((ch, i) => `
+      <button type="button" class="px-btn gold" data-ev-idx="${i}">${ch.label}</button>
+    `).join('');
+    wrap.querySelectorAll('button[data-ev-idx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ch = ev.choices[Number(btn.getAttribute('data-ev-idx'))];
+        const outcome = ch.run();
+        document.getElementById('eventModal').classList.remove('open');
+        AudioEngine.coin();
+        showToast(outcome.msg, outcome.type || '');
+        addDiary(`【天堂奇遇】${ev.title}：${outcome.msg}`, 'win');
+        setZeusSpeech('天堂每天都有新驚喜 ✨', 2.8);
+        updateUI();
+        saveState();
+      });
+    });
+    document.getElementById('eventModal').classList.add('open');
+  }
+
+  function renderDiary() {
+    const list = document.getElementById('diaryList');
+    list.innerHTML = state.diary.map(entry => `
+      <div class="diary-entry ${entry.type || ''}">
+        <span class="time">[${entry.time}]</span>${entry.text}
+      </div>
+    `).join('');
+  }
+
+  function renderPatchHistory() {
+    document.getElementById('uiPatchVer').textContent = `v1.${state.patchMinor}`;
+    const el = document.getElementById('patchHistoryList');
+    el.innerHTML = state.patchNotes.map(n => `<div>${n}</div>`).join('');
+  }
+
+  function updateUI() {
+    document.getElementById('uiDay').textContent = state.day;
+    document.getElementById('uiFish').textContent = state.fish;
+    document.getElementById('uiRepels').textContent = state.repels;
+    document.getElementById('uiLevelChip').textContent = `LV.${state.level} 天堂萌主`;
+    const ph = getPhaseCfg();
+    const wt = WEATHERS.find(w => w.id === state.weather) || WEATHERS[0];
+    document.getElementById('btnSkyToggle').textContent = ph.label;
+    document.getElementById('btnWeatherToggle').textContent = wt.label;
+    renderStoryList();
+    renderHotbar();
+    renderArsenal();
+    renderWardrobe();
+    renderAchievements();
+    renderDiary();
+    renderPatchHistory();
+    updateLiveHud();
+  }
+
+  // =========================================================================
+  // 12. EVENT LISTENERS & INITIALIZATION
+  // =========================================================================
+  function bindEvents() {
+    document.getElementById('btnFeed').addEventListener('click', () => doCareAction('feed'));
+    document.getElementById('btnPet').addEventListener('click', () => doCareAction('pet'));
+    document.getElementById('btnPlay').addEventListener('click', () => doCareAction('play'));
+    document.getElementById('btnNap').addEventListener('click', () => doCareAction('nap'));
+    document.getElementById('btnGroom').addEventListener('click', () => doCareAction('groom'));
+    document.getElementById('btnSummonQitou').addEventListener('click', () => startQitouRaid(true));
+
+    // Clicking canvas pets Zeus (or bonks Qitou!)
+    document.getElementById('canvasFrame').addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = ((e.clientX - rect.left) / rect.width) * W;
+      const cy = ((e.clientY - rect.top) / rect.height) * H;
+      const q = runtime.qitou;
+      if (q.active && q.phase !== 'fleeing' && cx >= q.x - 10 && cx <= q.x + 50 && cy >= q.y - 10 && cy <= q.y + 50) {
+        const firstWeapon = getEquippedItems()[0];
+        if (firstWeapon) fireCounterItem(firstWeapon.id, false);
+      } else {
+        doCareAction('pet');
+      }
+    });
+
+    // 4-Phase Day/Night Cycle manual toggle
+    document.getElementById('btnSkyToggle').addEventListener('click', () => {
+      const idx = TIME_PHASES.findIndex(p => p.id === state.timePhase);
+      const next = TIME_PHASES[(idx + 1) % TIME_PHASES.length];
+      state.timePhase = next.id;
+      runtime.phaseTimer = 0;
+      AudioEngine.tone(660, 0.08, 'triangle', 0.06);
+      showToast(`已切換時段：${next.label}`);
+      updateUI();
+      saveState();
+    });
+
+    // 4-Type Heaven Weather manual toggle
+    document.getElementById('btnWeatherToggle').addEventListener('click', () => {
+      const idx = WEATHERS.findIndex(w => w.id === state.weather);
+      const next = WEATHERS[(idx + 1) % WEATHERS.length];
+      state.weather = next.id;
+      runtime.weatherTimer = 0;
+      AudioEngine.tone(740, 0.08, 'sine', 0.06);
+      showToast(`已切換天氣：${next.label}（${next.buff}）`);
+      updateUI();
+      saveState();
+    });
+
+    // Story Cutscene Modal controls
+    const closeStory = () => document.getElementById('storyModal').classList.remove('open');
+    document.getElementById('btnCloseStory').addEventListener('click', closeStory);
+    document.getElementById('btnStoryClaim').addEventListener('click', closeStory);
+    document.getElementById('storyModal').addEventListener('click', (e) => { if (e.target.id === 'storyModal') closeStory(); });
+
+    // Sound toggle
+    document.getElementById('btnSoundToggle').addEventListener('click', (e) => {
+      AudioEngine.enabled = !AudioEngine.enabled;
+      e.currentTarget.textContent = AudioEngine.enabled ? '🔊 音效' : '🔇 靜音';
+      if (AudioEngine.enabled) AudioEngine.coin();
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + tab));
+      });
+    });
+
+    // Custom item workshop form
+    document.getElementById('customItemForm').addEventListener('submit', createCustomPatchItem);
+
+    // Save / Export Modal
+    const modal = document.getElementById('saveModal');
+    document.getElementById('btnSaveModal').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('btnCloseModal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const json = JSON.stringify(state, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(json).then(() => {
+          showToast('📋 已複製存檔 JSON 到剪貼簿！', 'mint');
+        }).catch(() => fallbackCopy(json));
+      } else {
+        fallbackCopy(json);
+      }
+    });
+
+    document.getElementById('btnResetGame').addEventListener('click', () => {
+      state = createInitialState();
+      runtime.sf.active = false;
+      runtime.qitou.active = false;
+      runtime.qitou.phase = 'gone';
+      runtime.threat = 15;
+      saveState();
+      updateUI();
+      modal.classList.remove('open');
+      showToast('🔄 已重置宙斯的天堂日常！');
+    });
+
+    // Street Fighter On-Screen Touch/Mouse Controls
+    function bindHoldButton(id, keyName, holdClass = '') {
+      const el = document.getElementById(id);
+      const start = (e) => {
+        e.preventDefault();
+        AudioEngine.init();
+        runtime.sf.input[keyName] = true;
+        if (holdClass) el.classList.add(holdClass);
+      };
+      const end = () => {
+        runtime.sf.input[keyName] = false;
+        if (holdClass) el.classList.remove(holdClass);
+      };
+      el.addEventListener('pointerdown', start);
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointerleave', end);
+      el.addEventListener('pointercancel', end);
+    }
+    bindHoldButton('btnSfLeft', 'left');
+    bindHoldButton('btnSfRight', 'right');
+    bindHoldButton('btnSfBlock', 'block', 'holding');
+
+    document.getElementById('btnSfHadou').addEventListener('click', () => sfTriggerMove('hadou'));
+    document.getElementById('btnSfShoryu').addEventListener('click', () => sfTriggerMove('shoryu'));
+    document.getElementById('btnSfTatsu').addEventListener('click', () => sfTriggerMove('tatsu'));
+    document.getElementById('btnSfSuper').addEventListener('click', () => sfTriggerMove('super'));
+    document.getElementById('btnFishing').addEventListener('click', openFishingModal);
+    document.getElementById('btnCloseFish').addEventListener('click', closeFishingModal);
+    document.getElementById('btnReelFish').addEventListener('click', reelFishing);
+    document.getElementById('btnAgainFish').addEventListener('click', startFishingRun);
+    document.getElementById('fishModal').addEventListener('click', (e) => { if (e.target.id === 'fishModal') closeFishingModal(); });
+
+    document.getElementById('btnAdventure').addEventListener('click', openAdventureEvent);
+    document.getElementById('btnCloseEvent').addEventListener('click', () => document.getElementById('eventModal').classList.remove('open'));
+    document.getElementById('eventModal').addEventListener('click', (e) => { if (e.target.id === 'eventModal') e.currentTarget.classList.remove('open'); });
+
+    // Keyboard shortcuts: 1-4 Anti-Qitou items + Street Fighter A/D/S/J/K/L/Arrows
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      const k = e.key.toLowerCase();
+      const idx = parseInt(e.key, 10) - 1;
+      if (idx >= 0 && idx < 4) {
+        const eq = getEquippedItems();
+        if (eq[idx]) fireCounterItem(eq[idx].id, false);
+        return;
+      }
+      if (fishing.active && e.code === 'Space') {
+        e.preventDefault();
+        reelFishing();
+        return;
+      }
+      if (!runtime.sf.active) return;
+      if (k === 'a' || e.key === 'ArrowLeft') runtime.sf.input.left = true;
+      if (k === 'd' || e.key === 'ArrowRight') runtime.sf.input.right = true;
+      if (k === 's' || e.key === 'ArrowDown' || e.key === 'Shift') {
+        runtime.sf.input.block = true;
+        document.getElementById('btnSfBlock').classList.add('holding');
+      }
+      if (!e.repeat) {
+        if (k === 'j') sfTriggerMove('hadou');
+        if (k === 'k') sfTriggerMove('shoryu');
+        if (k === 'l') sfTriggerMove('tatsu');
+        if (k === 'u') sfTriggerMove('super');
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'a' || e.key === 'ArrowLeft') runtime.sf.input.left = false;
+      if (k === 'd' || e.key === 'ArrowRight') runtime.sf.input.right = false;
+      if (k === 's' || e.key === 'ArrowDown' || e.key === 'Shift') {
+        runtime.sf.input.block = false;
+        document.getElementById('btnSfBlock').classList.remove('holding');
+      }
+    });
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('📋 已複製存檔 JSON 到剪貼簿！', 'mint');
+    } catch (e) {
+      showToast('無法自動複製，請稍後再試');
+    }
+    ta.remove();
+  }
+
+  async function syncExternalItems() {
+    try {
+      const res = await fetch('./data/items.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const cfg = await res.json();
+      if (!cfg || !Array.isArray(cfg.items)) return;
+
+      let addedCount = 0;
+      const existingIds = new Set(state.items.map(i => i.id));
+      cfg.items.forEach(ext => {
+        if (!ext || !ext.id || !ext.name) return;
+        if (!existingIds.has(ext.id)) {
+          state.items.unshift({
+            id: ext.id,
+            name: ext.name,
+            icon: ext.icon || '⚡',
+            effect: ext.effect || 'lightning',
+            desc: ext.desc || 'VPS 遠端熱更新反柒頭道具！',
+            taunt: ext.taunt || `哎呀！${ext.name} 好厲害，柒頭投降啦！`,
+            basePower: Number(ext.basePower) || 50,
+            cooldown: Number(ext.cooldown) || 2.4,
+            cost: Number(ext.cost) || 0,
+            unlocked: ext.unlocked !== false && (Number(ext.cost) || 0) === 0,
+            equipped: false,
+            level: 1,
+            auto: Boolean(ext.auto),
+            custom: Boolean(ext.hotUpdate)
+          });
+          addedCount += 1;
+        }
+      });
+
+      if (addedCount > 0) {
+        const verLabel = cfg.patchVersion || ('v1.' + (state.patchMinor + 1));
+        const note = cfg.patchNote || `從 VPS items.json 載入 ${addedCount} 件新反柒頭道具`;
+        state.patchNotes.unshift(`• ${verLabel} 遠端補丁：${note}`);
+        showToast(`🚀 已從 VPS 同步 ${addedCount} 件新反柒頭道具（${verLabel}）！`, 'mint');
+        addDiary(`VPS 道具庫熱更新（${verLabel}）：${note}`, 'patch');
+        saveState();
+        updateUI();
+      }
+    } catch (e) {}
+  }
+
+  window.onload = function() {
+    bindEvents();
+    updateUI();
+    syncExternalItems();
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(loop);
+  };
+})();
+</script>
+</body>
+</html>
