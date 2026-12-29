@@ -1,15 +1,26 @@
-FROM nginx:1.27-alpine
+# Stage 1: Build lightweight static Go backend
+FROM golang:1.23-alpine AS builder
+WORKDIR /build
+COPY server/go.mod server/main.go ./
+RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH:-amd64} \
+    go build -trimpath -ldflags="-s -w" -o /zeus-server .
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY public/index.html /usr/share/nginx/html/index.html
-COPY data/items.json /opt/zeus-defaults/items.json
-COPY data/items.json /usr/share/nginx/html/data/items.json
-COPY docker-entrypoint.sh /docker-entrypoint.sh
-RUN chmod +x /docker-entrypoint.sh
+# Stage 2: Minimal runtime image (keeps /usr/share/nginx/html/data for backward-compatible volumes)
+FROM alpine:3.21
+WORKDIR /app
+
+COPY --from=builder /zeus-server /app/zeus-server
+COPY public/ /app/public/
+COPY data/items.json /app/defaults/items.json
+
+ENV PORT=3001
+ENV DATA_DIR=/usr/share/nginx/html/data
+ENV PUBLIC_DIR=/app/public
+ENV DEFAULT_DIR=/app/defaults
 
 EXPOSE 3001
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD pgrep -x nginx >/dev/null || exit 1
+  CMD pgrep -x zeus-server >/dev/null || exit 1
 
-ENTRYPOINT ["/docker-entrypoint.sh"]
+ENTRYPOINT ["/app/zeus-server"]

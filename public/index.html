@@ -449,6 +449,43 @@
   .sf-btn.guard { background: #1a3d33; border-color: var(--mint); color: #e2fff4; }
   .sf-btn.guard.holding { background: #286653; border-color: #ffffff; transform: translate(1px, 1px); }
 
+  .sf-pad-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* Handheld dual-thumb layout on mobile phones (Left: Move/Guard, Right: 2x2 Specials) */
+  @media (max-width: 640px) {
+    .sf-pad-body {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .sf-row-move {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+    #btnSfBlock { grid-column: 1 / -1; }
+    .sf-row-moves {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+    .sf-btn {
+      min-height: 56px;
+      touch-action: manipulation;
+    }
+  }
+
+  .sync-pill {
+    font-size: 10px;
+    color: var(--mint);
+    background: rgba(23, 68, 53, 0.55);
+    border: 1px solid var(--mint);
+    padding: 2px 6px;
+  }
+
   /* Battle Hotbar */
   .battle-bar {
     padding: 8px;
@@ -937,7 +974,7 @@
       </div>
       <div>
         <div class="brand-title">✦ 宙斯的天堂日常：反擊柒頭！</div>
-        <div class="brand-sub">16-Bit 口袋寵物 • Docker / VPS 道具熱更新版</div>
+        <div class="brand-sub">16-Bit 口袋寵物 v2.0 • Go 雲端同步 / 街霸 / 天氣 <span class="sync-pill" id="uiSyncPill">☁️ 本機模式</span></div>
       </div>
     </div>
 
@@ -950,6 +987,7 @@
     <div class="top-controls">
       <button type="button" class="px-btn sm" id="btnSkyToggle" title="切換日夜時段（自動循環）">🌙 星空</button>
       <button type="button" class="px-btn sm" id="btnWeatherToggle" title="切換天堂天氣">☁️ 晴朗</button>
+      <button type="button" class="px-btn sm" id="btnBgmToggle" title="16-Bit 背景音樂開關">🎵 音樂</button>
       <button type="button" class="px-btn sm" id="btnSoundToggle" title="音效開關">🔊 音效</button>
       <button type="button" class="px-btn sm" id="btnSaveModal" title="存檔與部署資訊">💾 存檔</button>
     </div>
@@ -980,6 +1018,7 @@
           <span style="color:var(--gold);">🕹️ 街霸格鬥模式：攻防指令（點擊或鍵盤 A/D/S + J/K/L）</span>
           <span id="uiSfHint" style="color:var(--sky);">抓準時機防禦或升龍對空！</span>
         </div>
+        <div class="sf-pad-body">
         <div class="sf-row-move">
           <button type="button" class="px-btn sf-btn" id="btnSfLeft">
             <span>◀ 後退</span>
@@ -1011,6 +1050,7 @@
             <span>🌟 天神超必殺</span>
             <span class="sf-sub" id="uiSuperSub">U • 集氣 40%</span>
           </button>
+        </div>
         </div>
       </div>
 
@@ -1110,13 +1150,18 @@
       <!-- Tab 1: Arsenal -->
       <div class="tab-content active" id="tab-arsenal"></div>
 
-      <!-- Tab 1.5: Zeus Wardrobe -->
+      <!-- Tab 1.5: Zeus Wardrobe & Heaven Furniture -->
       <div class="tab-content" id="tab-wardrobe">
         <div class="patch-note">
           <strong>👗 宙斯的天堂造型衣櫃</strong><br>
           穿戴後會即時顯示在宙斯的 16-Bit 像素角色上（日常與街霸對決都有效），還附帶專屬增益！
         </div>
         <div class="wardrobe-grid" id="wardrobeGrid"></div>
+        <div class="patch-note" style="margin-top:4px;">
+          <strong>🏠 天堂小窩傢俱佈置</strong><br>
+          購買後會直接出現在宙斯的雲端場景中，提供長期被動收益！
+        </div>
+        <div class="wardrobe-grid" id="furnitureGrid"></div>
       </div>
 
       <!-- Tab 2: Patch & Custom Item Workshop -->
@@ -1254,6 +1299,18 @@
   </div>
 </div>
 
+<!-- Offline Catch-up Summary Modal -->
+<div class="modal-backdrop" id="offlineModal" aria-hidden="true">
+  <div class="px-panel modal-card">
+    <div class="modal-title">
+      <span>☁️ 宙斯的離線日記結算</span>
+      <button type="button" class="px-btn sm" id="btnCloseOffline">✕</button>
+    </div>
+    <div class="story-dialog" id="offlineSummaryBody"></div>
+    <button type="button" class="px-btn gold" id="btnClaimOffline">🐟 收下離線獎勵並摸摸宙斯！</button>
+  </div>
+</div>
+
 <!-- Toast Notifications -->
 <div class="toast-wrap" id="toastWrap"></div>
 
@@ -1366,6 +1423,75 @@
     '..DDWWWWWWWWWWDD....',
     '...DWWDD..DDWWD.....',
     '...DDDD....DDDD.....'
+  ];
+
+  // Zeus Street Fighter: Hadouken (Two-paw forward blast!)
+  const ZEUS_HADOU = [
+    '.....HHHHHHHH.......',
+    '....HGGGGGGGGH......',
+    '.....HHHHHHHH.......',
+    '....DD......DD......',
+    '...DBPD....DPBD.....',
+    '...DBBDDDDDDBBD.....',
+    '..DDBBBBBBBBBBDD....',
+    '..DBBBLWBBWLBBBD....',
+    '..DBBKYWBBWYKBBD....',
+    '..DBBWWWPPWWWBBD....',
+    '..DWWWWWPPWWWWWD....',
+    '...DWWWWWWWWWWD.....',
+    '..DDBBWWWWWWBBDDDD..',
+    '.DBBBWWWWWWWWWWWWWD.',
+    '.DBBBWWWWWWWWWWWWWD.',
+    '..DBBWWWWWWWWBDDDD..',
+    '..DDWWWWWWWWWWDD....',
+    '..DWWDD....DDWWD....',
+    '..DDDD......DDDD....'
+  ];
+
+  // Zeus Street Fighter: Shoryuken (Rising skyward uppercut paw!)
+  const ZEUS_SHORYU = [
+    '......HHHHHH....DD..',
+    '.....HGGGGGGH..DWWD.',
+    '......HHHHHH...DWWD.',
+    '....DD......DD.DBBD.',
+    '...DBPD....DPBDBBD..',
+    '...DBBDDDDDDBBBBD...',
+    '..DDBBBBBBBBBBBDD...',
+    '..DBBBLWBBWLBBBD....',
+    '..DBBKYWBBWYKBBD....',
+    '..DBBWWWPPWWWBBD....',
+    '..DWWWWWPPWWWWWD....',
+    '...DWWWWWWWWWWD.....',
+    '..DDBBWWWWWWBBDD....',
+    '.DBBBWWWWWWWWBBBD...',
+    '..DBBWWWWWWWWBBDD...',
+    '...DDWWWWWWWWDD.....',
+    '....DWWDD.DDWWD.....',
+    '....DDDD...DDDD.....',
+    '....................'
+  ];
+
+  // Zeus Street Fighter: Guard / Block (Crossed paws shield stance!)
+  const ZEUS_BLOCK = [
+    '......HHHHHH........',
+    '.....HGGGGGGH.......',
+    '......HHHHHH........',
+    '....DD......DD......',
+    '...DBPD....DPBD.....',
+    '...DBBDDDDDDBBD.....',
+    '..DDBBBBBBBBBBDD....',
+    '..DBBBLWBBWLBBBD....',
+    '..DBBKWWBBWWKBBD....',
+    '..DBBWWWPPWWDDWD....',
+    '..DWWWWWWWWWDWWD....',
+    '...DWWWWWWWWDWWD....',
+    '..DDBBWWWWWWDDWD....',
+    '.DBBBWWWWWWWWBBBD...',
+    '.DBBBWWWWWWWWBBBD...',
+    '..DDWWWWWWWWWWDD....',
+    '...DWWDD..DDWWD.....',
+    '...DDDD....DDDD.....',
+    '....................'
   ];
 
   // Zeus Sleeping (Curled blue-white loaf)
@@ -1614,6 +1740,13 @@
     { id: 'crown', name: '黃金貓皇冠', icon: '👑', cost: 160, perk: '摸短腿獲得小魚乾雙倍' },
     { id: 'wings', name: '軟萌雲朵小翅膀', icon: '🪽', cost: 140, perk: '逗貓跳跳體力消耗減半' },
     { id: 'ribbon', name: '粉紅蝴蝶結', icon: '🎀', cost: 90, perk: '所有互動心情回復 +25%' }
+  ];
+
+  const FURNITURES = [
+    { id: 'cat_tree', name: '彩虹貓爬架', icon: '🌈', cost: 130, perk: '放在天堂右側，心情緩慢自動回復' },
+    { id: 'fountain', name: '黃金魚乾噴泉', icon: '⛲', cost: 190, perk: '每 25 秒自動噴出 +8 小魚乾' },
+    { id: 'lantern', name: '天堂星光燈籠', icon: '🏮', cost: 110, perk: '夜晚與晚霞散發暖光，光環威嚴+15%' },
+    { id: 'sofa', name: '皇家軟綿綿沙發', icon: '🛋️', cost: 160, perk: '升級雲朵窩，午睡體力回復達 +55' }
   ];
 
   const ACHIEVEMENTS = [
@@ -2045,6 +2178,51 @@
     ko() {
       this.tone(420, 0.16, 'sawtooth', 0.10, 0, 120);
       this.tone(240, 0.26, 'square', 0.09, 0.12, 65);
+    },
+    bgmEnabled: false,
+    bgmTimer: null,
+    bgmStep: 0,
+    toggleBgm() {
+      this.bgmEnabled = !this.bgmEnabled;
+      if (this.bgmEnabled) {
+        this.init();
+        this.startBgmLoop();
+      } else {
+        this.stopBgmLoop();
+      }
+      return this.bgmEnabled;
+    },
+    startBgmLoop() {
+      if (this.bgmTimer) clearInterval(this.bgmTimer);
+      const heavenNotes = [523.25, 659.25, 783.99, 987.77, 880.00, 783.99, 659.25, 587.33, 523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 0];
+      const battleLead  = [329.63, 329.63, 392.00, 440.00, 493.88, 440.00, 392.00, 329.63, 293.66, 329.63, 392.00, 493.88, 523.25, 493.88, 440.00, 392.00];
+      const battleBass  = [164.81, 164.81, 196.00, 196.00, 220.00, 220.00, 196.00, 164.81];
+      this.bgmTimer = setInterval(() => {
+        if (!this.bgmEnabled || document.hidden) return;
+        const inBattle = runtime.sf && runtime.sf.active;
+        if (inBattle) {
+          const n = battleLead[this.bgmStep % battleLead.length];
+          const b = battleBass[this.bgmStep % battleBass.length];
+          if (n) this.tone(n, 0.11, 'square', 0.032, 0);
+          if (b) this.tone(b, 0.12, 'triangle', 0.04, 0);
+        } else {
+          if (this.bgmStep % 2 === 0) {
+            const idx = Math.floor(this.bgmStep / 2) % heavenNotes.length;
+            const n = heavenNotes[idx];
+            if (n) {
+              this.tone(n, 0.28, 'triangle', 0.03, 0);
+              if (idx % 4 === 0) this.tone(n / 2, 0.36, 'sine', 0.025, 0);
+            }
+          }
+        }
+        this.bgmStep = (this.bgmStep + 1) % 64;
+      }, 175);
+    },
+    stopBgmLoop() {
+      if (this.bgmTimer) {
+        clearInterval(this.bgmTimer);
+        this.bgmTimer = null;
+      }
     }
   };
 
@@ -2066,6 +2244,8 @@
       weather: 'clear',   // clear | rain | meteor | snow
       unlockedChapters: ['ch1'],
       ownedCosmetics: ['halo'],
+      ownedFurniture: [],
+      lastSeenAt: Date.now(),
       equippedCosmetic: 'halo',
       achievements: [],
       stats: { hunger: 82, mood: 88, energy: 90, fluff: 85 },
@@ -2091,6 +2271,8 @@
         weather: parsed.weather || 'clear',
         unlockedChapters: Array.isArray(parsed.unlockedChapters) && parsed.unlockedChapters.length ? parsed.unlockedChapters : ['ch1'],
         ownedCosmetics: Array.isArray(parsed.ownedCosmetics) ? parsed.ownedCosmetics : ['halo'],
+        ownedFurniture: Array.isArray(parsed.ownedFurniture) ? parsed.ownedFurniture : [],
+        lastSeenAt: parsed.lastSeenAt || Date.now(),
         equippedCosmetic: parsed.equippedCosmetic || 'halo',
         achievements: Array.isArray(parsed.achievements) ? parsed.achievements : [],
         stats: { ...base.stats, ...(parsed.stats || {}) },
@@ -2105,10 +2287,68 @@
 
   let state = loadState();
 
+  let cloudSyncTimer = null;
+  let cloudConnected = false;
+
   function saveState() {
+    state.lastSeenAt = Date.now();
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
     } catch (e) { /* sandbox storage fallback */ }
+    scheduleCloudSave();
+  }
+
+  function scheduleCloudSave() {
+    if (!cloudConnected) return;
+    if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(async () => {
+      try {
+        const res = await fetch('./api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        });
+        if (res.ok) {
+          const pill = document.getElementById('uiSyncPill');
+          if (pill) pill.textContent = '☁️ 雲端已同步';
+        }
+      } catch (e) {}
+    }, 1200);
+  }
+
+  function checkOfflineProgress() {
+    const now = Date.now();
+    const prev = Number(state.lastSeenAt) || now;
+    const mins = Math.floor((now - prev) / 60000);
+    if (mins < 2) {
+      state.lastSeenAt = now;
+      return;
+    }
+    const cappedMins = Math.min(mins, 1440); // cap at 24h
+    const hasAuto = getEquippedItems().some(i => i.auto);
+    const autoRepels = hasAuto ? Math.min(8, Math.max(1, Math.floor(cappedMins / 20))) : 0;
+    const fountainBonus = state.ownedFurniture.includes('fountain') ? Math.floor(cappedMins * 1.2) : 0;
+    const earnedFish = Math.min(300, Math.max(10, Math.floor(cappedMins * 1.5) + autoRepels * 18 + fountainBonus));
+    const earnedXp = Math.min(120, Math.max(8, Math.floor(cappedMins * 0.8) + autoRepels * 10));
+
+    state.fish += earnedFish;
+    state.repels += autoRepels;
+    state.stats.energy = clamp(state.stats.energy + 30, 0, 100);
+    state.lastSeenAt = now;
+    gainXp(earnedXp);
+
+    const hoursText = cappedMins >= 60 ? `${Math.floor(cappedMins / 60)} 小時 ${cappedMins % 60} 分鐘` : `${cappedMins} 分鐘`;
+    document.getElementById('offlineSummaryBody').innerHTML = `
+      <div>你離開了 <strong style="color:var(--gold);">${hoursText}</strong>，這段期間宙斯在天堂過得很開心：</div>
+      <div>• ☁️ 宙斯在雲朵窩睡飽飽，體力已恢復！</div>
+      ${autoRepels > 0 ? `<div>• 🛡️ 自動防禦道具替宙斯擊退了 <strong style="color:var(--mint);">${autoRepels} 次</strong> 偷襲的柒頭！</div>` : '<div>• 👀 柒頭偷偷探頭看了幾眼但沒敢靠近。</div>'}
+      <div>• 🐟 累計撿到並收穫 <strong style="color:var(--gold);">+${earnedFish} 條小魚乾</strong> 與 <strong style="color:var(--sky);">+${earnedXp} 經驗值</strong>！</div>
+      <div style="color:var(--pink);">「我最愛瑤瑤💗💗！終於回來陪我玩啦！」</div>
+    `;
+    document.getElementById('offlineModal').classList.add('open');
+    addDiary(`離線 ${hoursText} 結算：宙斯獲得 ${earnedFish} 小魚乾${autoRepels > 0 ? `，自動防禦擊退柒頭 ${autoRepels} 次` : ''}！`, 'win');
+    saveState();
+    updateUI();
   }
 
   // Runtime transient state (canvas actors, raid, cooldowns, VFX)
@@ -2188,6 +2428,9 @@
     },
     particles: [],
     vfx: [],
+    floatingTexts: [], // { x, y, vy, text, color, life }
+    balloon: { active: false, x: -20, y: 58, timer: 14 },
+    fountainTimer: 0,
     clouds: [
       { x: 20, y: 24, w: 54, s: 4.5 },
       { x: 148, y: 16, w: 68, s: 3.2 },
@@ -2264,6 +2507,20 @@
     runtime.qitou.speechTimer = dur;
   }
 
+  function spawnFloatText(x, y, text, color = '#fff6b0') {
+    runtime.floatingTexts.push({ x, y, vy: -26, text, color, life: 0.95 });
+  }
+
+  function hasFurniture(id) {
+    return Array.isArray(state.ownedFurniture) && state.ownedFurniture.includes(id);
+  }
+
+  function getQitouTier() {
+    if (state.repels >= 8) return { name: '🔥 紅眼暴走柒頭', hpMult: 1.45, rewardBonus: 35, aura: '#ff3b5c', tier: 2 };
+    if (state.repels >= 4) return { name: '📦 紙箱裝甲柒頭', hpMult: 1.22, rewardBonus: 18, aura: '#c98e49', tier: 1 };
+    return { name: 'QITOU 柒頭', hpMult: 1.0, rewardBonus: 0, aura: null, tier: 0 };
+  }
+
   function spawnParticles(x, y, color, count = 8, shape = 'px') {
     for (let i = 0; i < count; i++) {
       const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
@@ -2323,7 +2580,7 @@
       gainXp(15);
       addDiary('用逗貓棒跟宙斯玩短腿跳躍，獲得 15 個小魚乾！');
     } else if (kind === 'nap') {
-      state.stats.energy = clamp(state.stats.energy + 35, 0, 100);
+      state.stats.energy = clamp(state.stats.energy + (hasFurniture('sofa') ? 55 : 35), 0, 100);
       state.stats.fluff = clamp(state.stats.fluff + 6, 0, 100);
       z.action = 'nap';
       z.actionTimer = 3.6;
@@ -2354,7 +2611,8 @@
       showToast('街霸對決進行中！用波動拳、升龍拳、旋風腳或道具教訓柒頭！', 'danger');
       return;
     }
-    const qMaxHp = 110 + Math.min(state.repels * 18, 190);
+    const qTier = getQitouTier();
+    const qMaxHp = Math.round((110 + Math.min(state.repels * 18, 190)) * qTier.hpMult);
     const zMaxHp = 100 + Math.min((state.level - 1) * 10, 80);
 
     const sf = runtime.sf;
@@ -2490,6 +2748,7 @@
 
     AudioEngine.hit();
     spawnParticles(fq.x + 18, fq.y + 16, sparkColor, 12, 'star');
+    spawnFloatText(fq.x + 16, fq.y - 4, `-${dmg}!`, sparkColor);
 
     if (fq.hp <= 0) {
       sfFinishBattle(true, label);
@@ -2510,7 +2769,7 @@
       sf.qitou.vy = -140;
 
       state.repels += 1;
-      const reward = (38 + state.level * 6) + (isPerfect ? 25 : 0) + (hasCosmetic('shades') ? 15 : 0);
+      const reward = (38 + state.level * 6) + (isPerfect ? 25 : 0) + (hasCosmetic('shades') ? 15 : 0) + getQitouTier().rewardBonus;
       state.fish += reward;
       state.stats.mood = clamp(state.stats.mood + 18, 0, 100);
       state.stats.fluff = clamp(state.stats.fluff + 12, 0, 100);
@@ -2734,6 +2993,15 @@
     unlockAchievement('inventor');
     updateUI();
     saveState();
+    if (cloudConnected) {
+      fetch('./api/items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newItem)
+      }).then(r => {
+        if (r.ok) showToast('☁️ 熱更新道具已寫入 VPS data/items.json！', 'mint');
+      }).catch(() => {});
+    }
   }
 
   // =========================================================================
@@ -2977,6 +3245,64 @@
     ctx.fillRect(270, 151, 4, 2);
     ctx.fillRect(280, 153, 2, 8);
     ctx.fillRect(277, 154, 3, 2);
+
+    // Upgraded Royal Sofa on Cloud Cushion
+    if (hasFurniture('sofa')) {
+      ctx.fillStyle = '#9e2a5c';
+      ctx.fillRect(34, 146, 50, 12);
+      ctx.fillStyle = '#f28cb1';
+      ctx.fillRect(36, 148, 46, 10);
+      ctx.fillStyle = '#f5c451';
+      ctx.fillRect(34, 154, 50, 3);
+    }
+    // Rainbow Cat Tree (right side)
+    if (hasFurniture('cat_tree')) {
+      ctx.fillStyle = '#a3674c';
+      ctx.fillRect(236, 120, 6, 38);
+      ctx.fillStyle = '#f28cb1';
+      ctx.fillRect(224, 134, 28, 5);
+      ctx.fillStyle = '#7ec8e3';
+      ctx.fillRect(226, 118, 26, 5);
+      ctx.fillStyle = '#f5c451';
+      ctx.fillRect(234, 112, 10, 6);
+    }
+    // Golden Fish Fountain (center-right)
+    if (hasFurniture('fountain')) {
+      ctx.fillStyle = '#d4a33b';
+      ctx.fillRect(166, 148, 24, 10);
+      ctx.fillStyle = '#fff6b0';
+      ctx.fillRect(172, 140, 12, 8);
+      const spY = Math.round(Math.sin(runtime.t * 8) * 3);
+      ctx.fillStyle = '#7ec8e3';
+      ctx.fillRect(176, 130 + spY, 4, 10 - spY);
+      ctx.fillRect(170, 134 - spY, 4, 4);
+      ctx.fillRect(182, 134 - spY, 4, 4);
+    }
+    // Heaven Star Lantern (left-top hanging)
+    if (hasFurniture('lantern')) {
+      ctx.fillStyle = '#b9821d';
+      ctx.fillRect(18, 86, 2, 24);
+      ctx.fillStyle = 'rgba(245, 196, 81, 0.25)';
+      ctx.fillRect(10, 104, 18, 18);
+      ctx.fillStyle = '#f5c451';
+      ctx.fillRect(14, 108, 10, 10);
+      ctx.fillStyle = '#fff6b0';
+      ctx.fillRect(16, 110, 6, 6);
+    }
+
+    // Floating Fish Gift Balloon in sky (clickable!)
+    const bl = runtime.balloon;
+    if (bl.active) {
+      const bx = Math.round(bl.x), by = Math.round(bl.y + Math.sin(runtime.t * 4) * 4);
+      ctx.fillStyle = '#f28cb1';
+      ctx.fillRect(bx - 7, by - 9, 14, 12);
+      ctx.fillStyle = '#ffd6e5';
+      ctx.fillRect(bx - 4, by - 7, 4, 4);
+      ctx.fillStyle = '#fff6b0';
+      ctx.fillRect(bx, by + 3, 1, 8);
+      ctx.fillStyle = '#f5c451';
+      ctx.fillRect(bx - 4, by + 11, 9, 6);
+    }
   }
 
   function renderActors() {
@@ -3154,6 +3480,15 @@
         ctx.fillRect(x, y, 3, 3);
       }
     });
+
+    // Floating Damage / Reward Texts
+    ctx.font = 'bold 10px monospace';
+    runtime.floatingTexts.forEach(ft => {
+      ctx.fillStyle = '#090712';
+      ctx.fillText(ft.text, Math.round(ft.x) + 1, Math.round(ft.y) + 1);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
+    });
   }
 
   // =========================================================================
@@ -3280,7 +3615,45 @@
         pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 48 * dt; pt.life -= dt;
         return pt.life > 0;
       });
-      if (runtime.shake > 0) runtime.shake = Math.max(0, runtime.shake - dt);
+      runtime.floatingTexts = runtime.floatingTexts.filter(ft => { ft.y += ft.vy * dt; ft.life -= dt; return ft.life > 0; });
+      // Update floating texts
+    runtime.floatingTexts = runtime.floatingTexts.filter(ft => {
+      ft.y += ft.vy * dt;
+      ft.life -= dt;
+      return ft.life > 0;
+    });
+
+    // Furniture passives & Floating Fish Balloon in peaceful mode
+    if (!runtime.sf.active) {
+      if (hasFurniture('cat_tree')) state.stats.mood = clamp(state.stats.mood + dt * 0.14, 0, 100);
+      if (hasFurniture('lantern') && (state.timePhase === 'night' || state.timePhase === 'sunset')) {
+        state.stats.fluff = clamp(state.stats.fluff + dt * 0.14, 0, 100);
+      }
+      if (hasFurniture('fountain')) {
+        runtime.fountainTimer += dt;
+        if (runtime.fountainTimer >= 25) {
+          runtime.fountainTimer = 0;
+          state.fish += 8;
+          spawnFloatText(172, 130, '+8🐟', '#f5c451');
+          updateUI();
+        }
+      }
+      const bl = runtime.balloon;
+      if (!bl.active) {
+        bl.timer -= dt;
+        if (bl.timer <= 0) {
+          bl.active = true;
+          bl.x = -14;
+          bl.y = 48 + Math.random() * 44;
+          bl.timer = 18 + Math.random() * 14;
+        }
+      } else {
+        bl.x += 22 * dt;
+        if (bl.x > W + 20) bl.active = false;
+      }
+    }
+
+    if (runtime.shake > 0) runtime.shake = Math.max(0, runtime.shake - dt);
       return;
     }
 
@@ -3417,7 +3790,7 @@
           fz.didHit = true;
           const antiAir = fq.y < groundY - 6 || fq.state === 'leap';
           const dmg = (antiAir ? 34 : 24) + Math.round((state.level - 1) * 2);
-          if (antiAir) setZeusSpeech('完美對空！升龍破招！🔥', 1.6);
+          if (antiAir) { setZeusSpeech('完美對空！升龍破招！🔥', 1.6); spawnFloatText(fq.x + 10, fq.y - 14, 'ANTI-AIR!', '#ff8c42'); }
           sfDamageQitou(dmg, 85, -145, '升龍拳', '#ff8c42');
         }
       } else if (fz.state === 'tatsu') {
@@ -3605,6 +3978,7 @@
       fz.x = clamp(fz.x - 10, 18, W - 78);
       spawnParticles(fz.x + 34, fz.y + 18, '#6be0a6', 10, 'star');
       setZeusSpeech('完美格擋！BLOCK！🛡️', 1.3);
+      spawnFloatText(fz.x + 26, fz.y - 4, 'GUARD!', '#6be0a6');
       if (sf.qitou.state === 'scratch' || sf.qitou.state === 'leap') {
         sf.qitou.state = 'stunned';
         sf.qitou.stateTimer = 0.85;
@@ -3621,6 +3995,7 @@
     runtime.shake = 0.22;
     AudioEngine.hit();
     spawnParticles(fz.x + 18, fz.y + 18, '#f26d7d', 10, 'px');
+    spawnFloatText(fz.x + 14, fz.y - 4, `-${dmg}`, '#f26d7d');
 
     if (fz.hp <= 0) {
       sfFinishBattle(false);
@@ -3696,7 +4071,7 @@
     ctx.fillText('ZEUS 宙斯', 12, 32);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#ffd0d6';
-    ctx.fillText('QITOU 柒頭', 308, 32);
+    ctx.fillText(getQitouTier().name, 308, 32);
     ctx.textAlign = 'left';
 
     // Zeus SUPER SP Gauge (0-100%)
@@ -3725,7 +4100,9 @@
     let zMat = ZEUS_IDLE_1;
     let zFlip = false;
     if (fz.state === 'walk') zMat = Math.floor(runtime.t * 10) % 2 === 0 ? ZEUS_IDLE_1 : ZEUS_WALK_2;
-    else if (fz.state === 'hadou' || fz.state === 'shoryu') zMat = ZEUS_ATTACK;
+    else if (fz.state === 'block' || fz.blocking) zMat = ZEUS_BLOCK;
+    else if (fz.state === 'hadou') zMat = ZEUS_HADOU;
+    else if (fz.state === 'shoryu') zMat = ZEUS_SHORYU;
     else if (fz.state === 'tatsu') {
       zMat = ZEUS_ATTACK;
       zFlip = Math.floor(runtime.t * 22) % 2 === 0; // Rapid hurricane spin!
@@ -3756,7 +4133,24 @@
     // Draw Qitou Fighter
     let qMat = Math.floor(runtime.t * 8) % 2 === 0 ? QITOU_FRAME_1 : QITOU_FRAME_2;
     if (fq.state === 'hurt' || fq.state === 'ko' || fq.state === 'stunned') qMat = QITOU_HIT;
+    const qt = getQitouTier();
+    if (qt.tier === 2) {
+      ctx.fillStyle = 'rgba(255, 59, 92, 0.25)';
+      ctx.fillRect(Math.round(fq.x) - 2, Math.round(fq.y) - 2, 42, 42);
+    }
     drawSprite(qMat, QITOU_PAL, fq.x, fq.y, 2, true);
+    if (qt.tier === 1) {
+      // Cardboard Armor Helmet on Qitou!
+      ctx.fillStyle = '#c98e49';
+      ctx.fillRect(Math.round(fq.x) + 8, Math.round(fq.y) + 4, 22, 6);
+      ctx.fillStyle = '#6e4519';
+      ctx.fillRect(Math.round(fq.x) + 8, Math.round(fq.y) + 8, 22, 2);
+    } else if (qt.tier === 2) {
+      // Glowing Red Boss Eyes!
+      ctx.fillStyle = '#ff2a4b';
+      ctx.fillRect(Math.round(fq.x) + 12, Math.round(fq.y) + 14, 4, 2);
+      ctx.fillRect(Math.round(fq.x) + 20, Math.round(fq.y) + 14, 4, 2);
+    }
 
     // Telegraph "!" Danger Marker above Qitou so player knows when to Block or Shoryuken!
     if (fq.state === 'telegraph') {
@@ -4061,6 +4455,42 @@
     });
   }
 
+  function renderFurniture() {
+    const grid = document.getElementById('furnitureGrid');
+    if (!grid) return;
+    grid.innerHTML = FURNITURES.map(f => {
+      const owned = hasFurniture(f.id);
+      const btn = owned
+        ? `<span class="item-tag lv" style="text-align:center;">✓ 已佈置</span>`
+        : `<button type="button" class="px-btn sm gold" data-fur-id="${f.id}">🐟 ${f.cost} 佈置</button>`;
+      return `
+        <div class="wardrobe-card ${owned ? 'worn' : ''}">
+          <div style="font-weight:800; font-size:12px;">${f.icon} ${f.name}</div>
+          <div style="font-size:10px; color:var(--text-muted); flex:1;">${f.perk}</div>
+          ${btn}
+        </div>
+      `;
+    }).join('');
+    grid.querySelectorAll('button[data-fur-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-fur-id');
+        const fur = FURNITURES.find(x => x.id === id);
+        if (!fur || hasFurniture(id)) return;
+        if (state.fish < fur.cost) {
+          showToast(`小魚乾不足！還差 ${fur.cost - state.fish} 條`);
+          return;
+        }
+        state.fish -= fur.cost;
+        state.ownedFurniture.push(id);
+        AudioEngine.victory();
+        showToast(`🏠 已在天堂佈置「${fur.name}」！`, 'mint');
+        addDiary(`在宙斯的天堂佈置了新傢俱【${fur.icon} ${fur.name}】！`, 'win');
+        updateUI();
+        saveState();
+      });
+    });
+  }
+
   function openStoryChapter(chId, isNewUnlock = false) {
     const ch = STORY_CHAPTERS.find(c => c.id === chId);
     if (!ch) return;
@@ -4248,6 +4678,7 @@
     renderHotbar();
     renderArsenal();
     renderWardrobe();
+    renderFurniture();
     renderAchievements();
     renderDiary();
     renderPatchHistory();
@@ -4270,13 +4701,42 @@
       const rect = canvas.getBoundingClientRect();
       const cx = ((e.clientX - rect.left) / rect.width) * W;
       const cy = ((e.clientY - rect.top) / rect.height) * H;
-      const q = runtime.qitou;
-      if (q.active && q.phase !== 'fleeing' && cx >= q.x - 10 && cx <= q.x + 50 && cy >= q.y - 10 && cy <= q.y + 50) {
-        const firstWeapon = getEquippedItems()[0];
-        if (firstWeapon) fireCounterItem(firstWeapon.id, false);
-      } else {
-        doCareAction('pet');
+      if (runtime.sf.active) return;
+      const bl = runtime.balloon;
+      if (bl.active && Math.abs(cx - bl.x) < 18 && Math.abs(cy - bl.y) < 22) {
+        bl.active = false;
+        state.fish += 15;
+        AudioEngine.coin();
+        spawnParticles(bl.x, bl.y, '#f5c451', 12, 'star');
+        spawnFloatText(bl.x - 10, bl.y, '+15🐟!', '#fff6b0');
+        showToast('🎈 戳破天堂魚乾氣球！獲得 +15 小魚乾！', 'mint');
+        updateUI();
+        saveState();
+        return;
       }
+      // Click Cloud Bed (left) -> Nap
+      if (cx >= 32 && cx <= 86 && cy >= 142 && cy <= 174) {
+        doCareAction('nap');
+        return;
+      }
+      // Click Fish Bowl -> Feed
+      if (cx >= 98 && cx <= 128 && cy >= 150 && cy <= 174) {
+        doCareAction('feed');
+        return;
+      }
+      // Click Catnip Sprouts (right) -> Happy sniff!
+      if (cx >= 256 && cx <= 292 && cy >= 142 && cy <= 170) {
+        state.stats.mood = clamp(state.stats.mood + 12, 0, 100);
+        state.fish += 5;
+        AudioEngine.meow();
+        spawnParticles(272, 150, '#6be0a6', 8, 'heart');
+        spawnFloatText(262, 140, '+5🐟 貓薄荷!', '#6be0a6');
+        setZeusSpeech('吸一口天堂貓薄荷～好快樂！🌿', 2.4);
+        updateUI();
+        saveState();
+        return;
+      }
+      doCareAction('pet');
     });
 
     // 4-Phase Day/Night Cycle manual toggle
@@ -4308,6 +4768,21 @@
     document.getElementById('btnCloseStory').addEventListener('click', closeStory);
     document.getElementById('btnStoryClaim').addEventListener('click', closeStory);
     document.getElementById('storyModal').addEventListener('click', (e) => { if (e.target.id === 'storyModal') closeStory(); });
+
+    // Dual-Mode 16-bit BGM toggle
+    document.getElementById('btnBgmToggle').addEventListener('click', (e) => {
+      const on = AudioEngine.toggleBgm();
+      e.currentTarget.textContent = on ? '🎵 音樂ON' : '🎵 音樂';
+      e.currentTarget.classList.toggle('gold', on);
+      showToast(on ? '🎵 已開啟 16-Bit 天堂/街霸雙模式背景音樂！' : '🔇 已暫停背景音樂');
+    });
+
+    const closeOffline = () => document.getElementById('offlineModal').classList.remove('open');
+    document.getElementById('btnCloseOffline').addEventListener('click', closeOffline);
+    document.getElementById('btnClaimOffline').addEventListener('click', () => {
+      closeOffline();
+      doCareAction('pet');
+    });
 
     // Sound toggle
     document.getElementById('btnSoundToggle').addEventListener('click', (e) => {
@@ -4450,46 +4925,81 @@
     ta.remove();
   }
 
-  async function syncExternalItems() {
+  function mergeLoadedState(parsed) {
+    const base = createInitialState();
+    const merged = Object.assign({}, base, parsed);
+    merged.stats = Object.assign({}, base.stats, parsed.stats || {});
+    if (!Array.isArray(merged.items) || merged.items.length === 0) merged.items = base.items;
+    if (!Array.isArray(merged.equipped)) merged.equipped = base.equipped;
+    if (!Array.isArray(merged.ownedHats)) merged.ownedHats = base.ownedHats;
+    if (!Array.isArray(merged.furniture)) merged.furniture = base.furniture;
+    if (!Array.isArray(merged.achievements)) merged.achievements = base.achievements;
+    if (!Array.isArray(merged.diary)) merged.diary = base.diary;
+    if (typeof merged.bgmOn !== 'boolean') merged.bgmOn = base.bgmOn;
+    if (!merged.lastSeenAt) merged.lastSeenAt = Date.now();
+    return merged;
+  }
+
+  async function syncCloudAndItems() {
+    const pill = document.getElementById('uiSyncPill');
     try {
-      const res = await fetch('./data/items.json?t=' + Date.now(), { cache: 'no-store' });
-      if (!res.ok) return;
-      const cfg = await res.json();
-      if (!cfg || !Array.isArray(cfg.items)) return;
-
-      let addedCount = 0;
-      const existingIds = new Set(state.items.map(i => i.id));
-      cfg.items.forEach(ext => {
-        if (!ext || !ext.id || !ext.name) return;
-        if (!existingIds.has(ext.id)) {
-          state.items.unshift({
-            id: ext.id,
-            name: ext.name,
-            icon: ext.icon || '⚡',
-            effect: ext.effect || 'lightning',
-            desc: ext.desc || 'VPS 遠端熱更新反柒頭道具！',
-            taunt: ext.taunt || `哎呀！${ext.name} 好厲害，柒頭投降啦！`,
-            basePower: Number(ext.basePower) || 50,
-            cooldown: Number(ext.cooldown) || 2.4,
-            cost: Number(ext.cost) || 0,
-            unlocked: ext.unlocked !== false && (Number(ext.cost) || 0) === 0,
-            equipped: false,
-            level: 1,
-            auto: Boolean(ext.auto),
-            custom: Boolean(ext.hotUpdate)
-          });
-          addedCount += 1;
+      const res = await fetch('./api/state?t=' + Date.now(), { cache: 'no-store' });
+      if (res.ok) {
+        const remote = await res.json();
+        cloudConnected = true;
+        if (pill) pill.textContent = '☁️ 雲端已同步';
+        if (remote && remote.exists !== false && remote.stats) {
+          const remoteTs = Number(remote.lastSeenAt || remote.serverUpdatedAt || 0);
+          const localTs = Number(state.lastSeenAt || 0);
+          const localFresh = (state.day <= 1 && state.repels === 0 && state.fish === 120);
+          const remoteHasProgress = (remote.day > 1 || remote.repels > 0 || remote.fish !== 120 || (remote.furniture && remote.furniture.length > 0));
+          if (remoteTs > localTs || (localFresh && remoteHasProgress)) {
+            state = mergeLoadedState(remote);
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+            updateUI();
+          } else {
+            scheduleCloudSave();
+          }
+        } else if (remote && remote.exists === false) {
+          scheduleCloudSave();
         }
-      });
+      }
+    } catch (e) {
+      if (pill) pill.textContent = '☁️ 本機模式';
+    }
 
-      if (addedCount > 0) {
-        const verLabel = cfg.patchVersion || ('v1.' + (state.patchMinor + 1));
-        const note = cfg.patchNote || `從 VPS items.json 載入 ${addedCount} 件新反柒頭道具`;
-        state.patchNotes.unshift(`• ${verLabel} 遠端補丁：${note}`);
-        showToast(`🚀 已從 VPS 同步 ${addedCount} 件新反柒頭道具（${verLabel}）！`, 'mint');
-        addDiary(`VPS 道具庫熱更新（${verLabel}）：${note}`, 'patch');
-        saveState();
-        updateUI();
+    // Run offline catch-up after cloud state is loaded
+    checkOfflineProgress();
+
+    // Sync external data/items.json hot-updates
+    try {
+      const ires = await fetch('./data/items.json?t=' + Date.now(), { cache: 'no-store' });
+      if (ires.ok) {
+        const cfg = await ires.json();
+        if (cfg && Array.isArray(cfg.items)) {
+          let added = 0;
+          const existingIds = new Set(state.items.map(i => i.id));
+          cfg.items.forEach(item => {
+            if (item && item.id && !existingIds.has(item.id)) {
+              state.items.unshift(Object.assign({
+                level: 1,
+                unlocked: false,
+                hotUpdate: true,
+                power: 50,
+                cooldown: 2.2,
+                cost: 80
+              }, item));
+              existingIds.add(item.id);
+              added++;
+            }
+          });
+          if (added > 0) {
+            addDiary(`🔥 雲端熱更新 (${cfg.patchVersion || 'v2.0'})：新增 ${added} 件反柒頭道具！`, 'patch');
+            showToast(`🔥 已同步 ${added} 件新反柒頭道具！`, 'gold');
+            updateUI();
+            saveState();
+          }
+        }
       }
     } catch (e) {}
   }
@@ -4497,7 +5007,7 @@
   window.onload = function() {
     bindEvents();
     updateUI();
-    syncExternalItems();
+    syncCloudAndItems();
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(loop);
   };
