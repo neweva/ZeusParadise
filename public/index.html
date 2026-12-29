@@ -1003,8 +1003,8 @@
         <div class="canvas-hud-top">
           <div class="hud-tag" id="uiStateTag">😇 宙斯正在雲朵散步</div>
           <div class="threat-meter-wrap">
-            <div class="hud-tag" id="uiThreatTag">👀 柒頭潛伏度 0%</div>
-            <div class="threat-bar"><div class="threat-fill" id="uiThreatFill"></div></div>
+            <div class="hud-tag" id="uiThreatTag">☁️ 雲端平靜（柒頭隨機出沒）</div>
+            <div class="threat-bar" style="display:none;"><div class="threat-fill" id="uiThreatFill"></div></div>
           </div>
         </div>
         <div class="speech-overlay" id="zeusSpeechEl"></div>
@@ -1094,6 +1094,10 @@
             <span class="sub">街霸攻防對決！</span>
           </button>
         </div>
+        <button type="button" class="px-btn care-btn" id="btnLetterYaoyao" style="width:100%; margin-top:8px; border-color:var(--pink); background:linear-gradient(90deg, rgba(242,140,177,0.18), rgba(245,196,81,0.14)); flex-direction:row; justify-content:space-between; align-items:center; padding:8px 12px;">
+          <span style="font-weight:800; color:#ffd6e7;">💌 給親愛的瑤瑤寄星光信</span>
+          <span class="sub" style="color:var(--gold);">思念羈絆+12 • 觸發夢境回音💗</span>
+        </button>
       </div>
 
       <!-- Anti-Qitou Equipped Hotbar -->
@@ -1137,18 +1141,37 @@
           <div class="px-bar"><div class="px-bar-fill fill-fluff" id="barFluff" style="width:85%"></div></div>
           <span class="stat-num" id="numFluff">85</span>
         </div>
+        <div class="stat-row">
+          <span class="stat-label">💗 思念瑤瑤</span>
+          <div class="px-bar"><div class="px-bar-fill fill-mood" id="barBond" style="width:10%; background:linear-gradient(90deg,#f28cb1,#f5c451);"></div></div>
+          <span class="stat-num" id="numBond">10</span>
+        </div>
+        <div style="font-size:10px; color:var(--text-muted); margin-top:4px; display:flex; justify-content:space-between;">
+          <span id="uiGrowthStageText">🌱 初到天堂小胖貓</span>
+          <span id="uiChubbyBadge">🍩 吃飽睡循環 0 次</span>
+        </div>
       </div>
 
       <!-- Tabs -->
       <div class="tab-strip" role="tablist">
         <button type="button" class="px-btn tab-btn active" data-tab="arsenal">⚔️ 道具</button>
+        <button type="button" class="px-btn tab-btn" data-tab="growth">🌟 成長</button>
         <button type="button" class="px-btn tab-btn" data-tab="wardrobe">🏠 裝扮傢俱</button>
         <button type="button" class="px-btn tab-btn" data-tab="workshop">📦 熱更新</button>
-        <button type="button" class="px-btn tab-btn" data-tab="diary">📖 日記</button>
+        <button type="button" class="px-btn tab-btn" data-tab="diary">📖 故事日記</button>
       </div>
 
       <!-- Tab 1: Arsenal -->
       <div class="tab-content active" id="tab-arsenal"></div>
+
+      <!-- Tab 1.2: Heaven Growth & Talents -->
+      <div class="tab-content" id="tab-growth">
+        <div class="patch-note" id="growthStageCard" style="border-color:var(--pink);">
+          <strong>🌱 宙斯的天堂蛻變之路</strong><br>
+          從在瑤瑤懷裡「吃飽睡、睡醒吃」的小胖貓，一步步進化成展翼守護天使！
+        </div>
+        <div id="talentList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
 
       <!-- Tab 1.5: Zeus Wardrobe & Heaven Furniture -->
       <div class="tab-content" id="tab-wardrobe">
@@ -1774,61 +1797,183 @@
 
   const STORY_CHAPTERS = [
     {
+      id: 'ch0',
+      title: '序章：瑤瑤懷裡的圓滾滾時光',
+      condText: '宙斯的真實回憶（初始解鎖）',
+      check: () => true,
+      lines: [
+        { who: 'Narrator', text: '從前在人間，藍白英短曼基康公貓「宙斯」每天在最親愛的主人瑤瑤的溺愛下，過著「吃飽了睡、睡醒了吃」的幸福生活，長得圓滾滾、胖嘟嘟的。' },
+        { who: '👑 宙斯', text: '「只要窩在瑤瑤身邊呼嚕呼嚕，每天都像泡在溫熱的牛奶裡一樣幸福～我最愛瑤瑤💗💗」' },
+        { who: '😈 柒頭（昔日惡霸）', text: '「哼！那隻肥嘟嘟的短腿藍白又在偷懶睡覺了，本德文大爺今天也要無緣無故去欺負他！」' },
+        { who: 'Narrator', text: '溫柔的宙斯總是傻傻忍讓著愛欺負人的柒頭。直到某一天，宙斯突然心臟病發，永遠離開了最親愛的主人瑤瑤，踏上了彩虹橋彼端的貓咪天堂……' }
+      ]
+    },
+    {
       id: 'ch1',
-      title: '第一章：彩虹橋的初遇',
+      title: '第一章：彩虹橋彼端・胸口不再痛了',
       condText: '抵達貓咪天堂',
       check: () => true,
       lines: [
-        { who: 'Narrator', text: '微風輕拂彩虹橋，一隻圓滾滾的藍白英短曼基康公貓「宙斯」邁著可愛的小短腿，頭頂亮起金色天使光環。' },
-        { who: '👑 宙斯', text: '「哇！這裡的雲朵軟綿綿的，還有吃不完的鮭魚罐罐！我一定要過最悠閒的天堂日常～」' },
-        { who: '😈 柒頭（遠方偷窺）', text: '「嘿嘿，來了隻短腿肥藍白？我這隻黑白德文大爺可不會讓你太清閒喔！」' }
+        { who: 'Narrator', text: '微風輕拂彩虹橋，宙斯邁著可愛的小短腿踩在軟綿綿的雲朵上，頭頂亮起溫暖的金色天使光環。' },
+        { who: '👑 宙斯', text: '「咦？胸口一點都不痛了，呼吸好輕鬆！這裡有吃不完的雲朵三文魚罐罐，我會好好吃飽睡胖胖的！」' },
+        { who: '👑 宙斯（望向雲層下方）', text: '「瑤瑤不要太難過喔，我最愛瑤瑤💗💗！等我變得超強，我會每天在天上守護妳！」' }
       ]
     },
     {
       id: 'ch2',
-      title: '第二章：短腿武聖的覺醒',
+      title: '第二章：不再忍讓！短腿武聖覺醒',
       condText: '首次擊退柒頭',
       check: () => state.repels >= 1,
       lines: [
-        { who: 'Narrator', text: '擊退柒頭後，宙斯在雲端古廟角落撿到一本發光的《天堂貓拳秘笈》，封面寫著「腿短重心穩，升龍更兇猛」。' },
-        { who: '👑 宙斯', text: '「原來曼基康短腿反而是練街霸波動拳和升龍拳的奇才！以後柒頭再來，就請他吃連招！」' },
-        { who: 'Narrator', text: '同時，天堂工匠也答應隨時幫宙斯熱更新新的特別道具對抗柒頭。' }
+        { who: 'Narrator', text: '昔日老愛無緣無故欺負宙斯的邪惡黑白德文貓「柒頭」，竟化作雲端搗蛋惡霸追到天堂來找碴。' },
+        { who: '👑 宙斯', text: '「以前我心臟不好才讓你欺負，現在在天堂我可是滿血元氣胖天使！吃我一記短腿波動拳和升龍拳！」' },
+        { who: 'Narrator', text: '擊退柒頭後，宙斯在雲端古廟撿到《天堂貓拳秘笈》與工匠熱更新工具，從此再也不用受柒頭的氣！' }
       ]
     },
     {
       id: 'ch3',
-      title: '第三章：流星雨下的秘密',
-      condText: '擊退柒頭 3 次 或 達到第 3 天',
-      check: () => state.repels >= 3 || state.day >= 3,
+      title: '第三章：寄給瑤瑤的第一封星光信',
+      condText: '思念羈絆 ≥ 30 或 達到 LV.3',
+      check: () => (state.yaoyaoBond || 0) >= 30 || state.level >= 3,
       lines: [
-        { who: 'Narrator', text: '某個流星劃過天際的夜晚，宙斯發現柒頭躲在雲朵後面，羨慕地盯著自己圓呼呼的藍白毛與閃亮光環。' },
-        { who: '😈 柒頭', text: '「哼！別誤會！我才不是羨慕你的雲朵窩跟短腿很受歡迎……只是覺得欺負你很好玩而已！」' },
-        { who: '👑 宙斯', text: '「嘴硬的德文大耳朵！想要一起曬太陽就直說嘛，不過偷我小魚乾還是照打不誤喔！」' }
+        { who: 'Narrator', text: '宙斯學會把天堂的星砂折成發光的紙飛機，穿過厚厚雲層飛向人間的夢境。' },
+        { who: '👑 宙斯', text: '「親愛的瑤瑤，我在天堂一樣吃飽了睡、睡醒了吃，還學會打跑柒頭了！妳也要每天開開心心喔～」' },
+        { who: '💗 瑤瑤的夢境回音', text: '「『宙斯乖，媽媽永遠記得你圓滾滾的模樣。』—— 宙斯聽見熟悉的聲音，頭頂的光環亮得像太陽一樣。」' }
       ]
     },
     {
       id: 'ch4',
-      title: '第四章：德文大耳的總攻',
-      condText: '擊退柒頭 5 次 或 任一道具達 Lv.3',
-      check: () => state.repels >= 5 || state.items.some(i => i.level >= 3),
+      title: '第四章：擊碎紙箱護甲的圓滾滾英雄',
+      condText: '擊退柒頭 4 次',
+      check: () => state.repels >= 4,
       lines: [
-        { who: 'Narrator', text: '不服輸的柒頭集結了毛球彈與紙箱戰術，擺出全力姿態向宙斯的天堂領地發起挑戰！' },
-        { who: '👑 宙斯', text: '「裝備好我的反擊道具、戴上造型，讓全天堂見識一下天神雷鳴波動炮的威力吧！」' }
+        { who: '😈 柒頭（紙箱裝甲）', text: '「可惡的胖短腿！這次我套上紙箱護甲，看你還怎麼贏我！」' },
+        { who: '👑 宙斯', text: '「瑤瑤說過，圓滾滾的身材最有福氣，重心最穩！接招吧——天使短腿連環升龍拳！」' },
+        { who: 'Narrator', text: '紙箱碎片化作漫天彩帶，宙斯從曾經被欺負的小胖貓，正式成長為守護雲端的短腿英雄！' }
       ]
     },
     {
       id: 'ch5',
-      title: '第五章：雲端守護神與冤家日常',
-      condText: '擊退柒頭 8 次 或 解鎖 3 枚成就',
-      check: () => state.repels >= 8 || state.achievements.length >= 3,
+      title: '第五章：像瑤瑤家一樣的雲端小窩',
+      condText: '佈置 2 件以上天堂傢俱',
+      check: () => Array.isArray(state.ownedFurniture) && state.ownedFurniture.length >= 2,
       lines: [
-        { who: 'Narrator', text: '經過無數次爆笑的街霸交鋒，宙斯正式獲封「貓咪天堂守護神」，而柒頭成了每天準時報到的最佳陪練員。' },
-        { who: '👑 宙斯', text: '「我最愛瑤瑤💗💗！有溫暖的雲朵、閃亮的星星、瑤瑤的思念，還有偶爾來挨揍的柒頭——天堂的每一天都超幸福！」' }
+        { who: 'Narrator', text: '軟綿綿的皇家沙發、高高的彩虹貓爬架、叮咚作響的黃金魚乾噴泉——雲端角落變得越來越像瑤瑤的家。' },
+        { who: '👑 宙斯', text: '「吃飽了在沙發打呼，睡醒了再去吃罐罐，就像以前被瑤瑤捧在手心一樣幸福！」' }
+      ]
+    },
+    {
+      id: 'ch6',
+      title: '第六章：永遠的展翼守護天使',
+      condText: '擊退柒頭 8 次 且 達到 LV.6',
+      check: () => state.repels >= 8 && state.level >= 6,
+      lines: [
+        { who: 'Narrator', text: '徹底擊退紅眼暴走柒頭的那一刻，宙斯背後展開潔白璀璨的天使雙翼，漫天星光為他喝采。' },
+        { who: '👑 宙斯', text: '「我現在既健康又強大，再也不怕心臟痛，也不怕柒頭欺負了！」' },
+        { who: '👑 宙斯（輕輕揮動翅膀）', text: '「親愛的瑤瑤，不管隔了多少層雲朵，只要妳抬頭看最亮的那顆星，那就是圓滾滾的我。我最愛瑤瑤💗💗！」' }
       ]
     }
   ];
 
   const HEAVEN_EVENTS = [
+    {
+      title: '🌙 夢見瑤瑤的溫柔摸摸',
+      desc: '午睡時，一陣熟悉又溫暖的微風輕輕拂過宙斯的藍白小腦袋，彷彿回到了瑤瑤的懷裡。',
+      choices: [
+        {
+          label: '翻出圓滾滾肚皮呼嚕呼嚕 💗',
+          run() {
+            state.yaoyaoBond = (state.yaoyaoBond || 0) + 18;
+            state.stats.mood = 100;
+            state.stats.energy = clamp(state.stats.energy + 30, 0, 100);
+            gainXp(25);
+            return { msg: '💗 宙斯在夢裡大聲呼嚕：「我最愛瑤瑤💗💗」思念羈絆 +18、心情全滿！', type: 'mint' };
+          }
+        },
+        {
+          label: '寄一架星光紙飛機回應瑤瑤 💌',
+          run() {
+            state.yaoyaoBond = (state.yaoyaoBond || 0) + 15;
+            state.fish += 35;
+            gainXp(20);
+            return { msg: '💌 星光信飛向人間！思念羈絆 +15、收穫 35 條祝福小魚乾！', type: 'gold' };
+          }
+        }
+      ]
+    },
+    {
+      title: '🔔 雲朵裡的小鈴鐺回憶',
+      desc: '宙斯在雲堆裡踩到一顆亮晶晶的小鈴鐺，聲音和以前瑤瑤買給他的玩具一模一樣！',
+      choices: [
+        {
+          label: '用短腿瘋狂拍拍鈴鐺 🐾',
+          run() {
+            state.fish += 30;
+            state.yaoyaoBond = (state.yaoyaoBond || 0) + 10;
+            gainXp(22);
+            return { msg: '🔔 叮鈴叮鈴！宙斯開心得跳來跳去，小魚乾 +30、思念羈絆 +10！', type: 'gold' };
+          }
+        },
+        {
+          label: '掛在雲端小窩當守護風鈴 ✨',
+          run() {
+            state.stats.fluff = 100;
+            state.yaoyaoBond = (state.yaoyaoBond || 0) + 16;
+            gainXp(20);
+            return { msg: '✨ 風一吹就響起瑤瑤家的味道，光環威嚴全滿、思念羈絆 +16！', type: 'mint' };
+          }
+        }
+      ]
+    },
+    {
+      title: '🥫 天堂限定「吃飽睡豪華自助餐」',
+      desc: '雲端主廚特地為圓滾滾的宙斯準備了三層鮭魚干貝慕斯塔，吃完可以直接倒在雲朵上睡大覺！',
+      choices: [
+        {
+          label: '大口吃光再滾去睡覺！😋',
+          run() {
+            state.stats.hunger = 100;
+            state.stats.energy = 100;
+            state.chubbyCount = (state.chubbyCount || 0) + 1;
+            state.fish += 25;
+            gainXp(24);
+            return { msg: '🍩 吃飽了睡、睡醒了吃！胖胖幸福度 +1、全狀態恢復、小魚乾 +25！', type: 'mint' };
+          }
+        },
+        {
+          label: '打包一份留給等會兒當宵夜 🐟',
+          run() {
+            state.fish += 55;
+            gainXp(16);
+            return { msg: '🐟 聰明的宙斯打包了 55 條頂級鮭魚小魚乾！', type: 'gold' };
+          }
+        }
+      ]
+    },
+    {
+      title: '😈 柒頭偷搶以前的舊貓抓板',
+      desc: '宙斯看到柒頭竟然拿著以前在人間搶走宙斯的舊貓抓板炫耀，一臉欠揍！',
+      choices: [
+        {
+          label: '立刻用短腿波動拳搶回來！🥊',
+          run() {
+            state.fish += 40;
+            state.stats.fluff = clamp(state.stats.fluff + 20, 0, 100);
+            gainXp(28);
+            return { msg: '💥 柒頭被嚇得丟下貓抓板落荒而逃！小魚乾 +40、經驗 +28！', type: 'mint' };
+          }
+        },
+        {
+          label: '笑著說「我有天堂彩虹貓爬架才不稀罕」😎',
+          run() {
+            state.stats.mood = 100;
+            state.yaoyaoBond = (state.yaoyaoBond || 0) + 12;
+            gainXp(20);
+            return { msg: '😎 優雅反擊讓柒頭氣得炸毛！心情全滿、思念羈絆 +12！', type: 'gold' };
+          }
+        }
+      ]
+    },
     {
       title: '🎰 雲朵自動販賣機',
       desc: '宙斯在彩虹橋旁發現一台閃閃發亮的「天使貓販賣機」，上面寫著：投 20 條小魚乾，保證掉出驚喜！',
@@ -1870,7 +2015,7 @@
           run() {
             state.fish += 28;
             state.stats.fluff = clamp(state.stats.fluff + 15, 0, 100);
-            runtime.threat = Math.max(0, runtime.threat - 35);
+            runtime.threat = 0; runtime.raidCheckTimer = (runtime.raidCheckTimer || 60) + 55;
             return { msg: '📮 成功把柒頭打包寄走！柒頭潛伏度大幅下降，獲得 28 小魚乾！', type: 'mint' };
           }
         },
@@ -1944,7 +2089,7 @@
           label: '許願：「讓柒頭變成短腿貓體驗一天！」',
           run() {
             state.stats.mood = 100;
-            runtime.threat = Math.max(0, runtime.threat - 40);
+            runtime.threat = 0; runtime.raidCheckTimer = (runtime.raidCheckTimer || 60) + 60;
             state.fish += 24;
             return { msg: '😂 遠方傳來柒頭的慘叫聲，短期內不敢來搗亂了！獲得 24 小魚乾！', type: 'mint' };
           }
@@ -2035,7 +2180,7 @@
           label: '吐槽他其實長得像外星小精靈',
           run() {
             state.fish += 26;
-            runtime.threat = Math.max(0, runtime.threat - 25);
+            runtime.threat = 0; runtime.raidCheckTimer = (runtime.raidCheckTimer || 60) + 45;
             return { msg: '👽 柒頭被戳中笑點害羞逃走，撿到他掉落的 26 條小魚乾！', type: 'mint' };
           }
         }
@@ -2068,12 +2213,50 @@
   const ZEUS_CHATS = [
     '我最愛瑤瑤💗💗',
     '我最愛瑤瑤💗💗',
-    '呼嚕呼嚕…天堂的雲好軟綿綿～',
-    '雖然我腿短，但我超會跳的！',
-    '頭頂個光環今日特別閃 ✨',
-    '好想吃鮭魚口味的雲朵罐罐…',
-    '柒頭拜託不要再來煩我啦！'
+    '吃飽了睡、睡醒了吃，好幸福呀～',
+    '在天堂胸口都不痛了，瑤瑤別擔心喔 ✨',
+    '圓滾滾的曼基康短腿最有福氣！',
+    '呼嚕呼嚕…夢見瑤瑤在摸我的肚皮 💗',
+    '以前總被柒頭欺負，現在換我教訓他！',
+    '好想寄一封星光信給親愛的瑤瑤 💌',
+    '雖然我腿短，但我現在超勇敢的！'
   ];
+
+  const GROWTH_STAGES = [
+    { minLv: 1, stage: 1, title: '🌱 初到天堂小胖貓', perk: '健康無病痛・吃飽睡覺最開心', atkMult: 1.0, offlineMult: 1.0 },
+    { minLv: 3, stage: 2, title: '✨ 圓滾滾元氣天使', perk: '解鎖粉紅元氣腮紅・攻擊威力 +15%', atkMult: 1.15, offlineMult: 1.15 },
+    { minLv: 6, stage: 3, title: '🪽 展翼短腿守護者', perk: '長出拍動天使小翅膀・攻擊 +30%', atkMult: 1.30, offlineMult: 1.40 },
+    { minLv: 9, stage: 4, title: '👑 瑤瑤的永恆守護神', perk: '金色發光雙翼＋愛心星塵・攻擊 +50% / 離線收益 ×2', atkMult: 1.50, offlineMult: 2.0 }
+  ];
+
+  const TALENTS = [
+    { id: 'chubby', icon: '🍗', name: '吃飽睡胖胖體質', maxLv: 5, baseCost: 60, desc: '每級街霸最大 HP +20，圓滾滾超耐打！' },
+    { id: 'swift',  icon: '🐾', name: '短腿疾風武藝',   maxLv: 5, baseCost: 70, desc: '每級街霸出招與反柒頭道具威力 +12%' },
+    { id: 'shield', icon: '🛡️', name: '天使暖心護盾',   maxLv: 5, baseCost: 65, desc: '每級減免柒頭傷害 10%，防禦更穩固' },
+    { id: 'love',   icon: '💗', name: '瑤瑤的愛的加護', maxLv: 5, baseCost: 75, desc: '每級互動與擊退柒頭的魚乾／經驗 +20%' },
+    { id: 'dream',  icon: '☁️', name: '雲端好眠體質',   maxLv: 5, baseCost: 55, desc: '每級提升午睡回復與離線收益 +25%' }
+  ];
+
+  const YAOYAO_REPLIES = [
+    '「宙斯乖，今天也有吃飽飽、睡香香嗎？媽媽好想你💗」',
+    '「我的圓滾滾藍白小天使，在天堂要盡情跑跳喔！」',
+    '「如果柒頭再欺負你，就用短腿波動拳打跑他哈哈！」',
+    '「抬頭看到最亮的星星，我就知道是宙斯在對我呼嚕嚕✨」',
+    '「永遠愛你，我的小胖貓宙斯💗💗」'
+  ];
+
+  function getGrowthStage() {
+    let cur = GROWTH_STAGES[0];
+    for (const s of GROWTH_STAGES) {
+      if (state.level >= s.minLv) cur = s;
+    }
+    return cur;
+  }
+
+  function getTalentLv(id) {
+    return (state.talents && Number(state.talents[id])) || 0;
+  }
+
 
   // =========================================================================
   // 3. 16-BIT WEB AUDIO CHIPTUNE SYNTH (Zero External Files)
@@ -2242,7 +2425,11 @@
       skyMode: 'twilight',
       timePhase: 'night', // dawn | day | sunset | night
       weather: 'clear',   // clear | rain | meteor | snow
-      unlockedChapters: ['ch1'],
+      unlockedChapters: ['ch0', 'ch1'],
+      yaoyaoBond: 10,
+      chubbyCount: 0,
+      lastRoutine: '',
+      talents: { chubby: 0, swift: 0, shield: 0, love: 0, dream: 0 },
       ownedCosmetics: ['halo'],
       ownedFurniture: [],
       lastSeenAt: Date.now(),
@@ -2362,7 +2549,8 @@
     rainDrops: Array.from({ length: 28 }, (_, i) => ({ x: (i * 29) % 320, y: (i * 19) % 160, spd: 95 + (i % 4) * 18 })),
     snowFlakes: Array.from({ length: 24 }, (_, i) => ({ x: (i * 31) % 320, y: (i * 23) % 160, spd: 18 + (i % 3) * 8, col: ['#f28cb1', '#fff6b0', '#7ec8e3', '#a98bff'][i % 4] })),
     meteors: [],
-    threat: 18,
+    threat: 0,
+    raidCheckTimer: 80 + Math.random() * 80,
     shake: 0,
     cooldowns: {},
     zeus: {
@@ -2553,6 +2741,17 @@
       spawnParticles(z.x + 22, z.y + 24, '#f5c451', 8, 'px');
       gainXp(10);
       addDiary('餵宙斯吃了軟綿綿雲朵三文魚罐罐，肚肚圓滾滾。');
+      if (state.lastRoutine === 'nap') {
+        state.chubbyCount = (state.chubbyCount || 0) + 1;
+        const bonus = Math.round(18 * (1 + getTalentLv('love') * 0.2));
+        state.fish += bonus;
+        state.yaoyaoBond = (state.yaoyaoBond || 0) + 8;
+        gainXp(18);
+        setZeusSpeech('睡醒了吃、吃飽了睡，就像在瑤瑤身邊一樣幸福💗💗', 3.8);
+        showToast(`🍩 觸發「吃飽睡圓滾滾循環」！魚乾 +${bonus}、思念 +8！`, 'gold');
+        spawnFloatText(z.x + 12, z.y - 8, '胖胖幸福!', '#f28cb1');
+      }
+      state.lastRoutine = 'eat';
     } else if (kind === 'pet') {
       state.stats.mood = clamp(state.stats.mood + (hasCosmetic('ribbon') ? 23 : 18), 0, 100);
       state.fish += (hasCosmetic('crown') ? 12 : 6) + (state.weather === 'meteor' ? 10 : 0);
@@ -2580,14 +2779,25 @@
       gainXp(15);
       addDiary('用逗貓棒跟宙斯玩短腿跳躍，獲得 15 個小魚乾！');
     } else if (kind === 'nap') {
-      state.stats.energy = clamp(state.stats.energy + (hasFurniture('sofa') ? 55 : 35), 0, 100);
+      const dreamBonus = Math.round((hasFurniture('sofa') ? 55 : 35) * (1 + getTalentLv('dream') * 0.25));
+      state.stats.energy = clamp(state.stats.energy + dreamBonus, 0, 100);
       state.stats.fluff = clamp(state.stats.fluff + 6, 0, 100);
       z.action = 'nap';
       z.actionTimer = 3.6;
       z.targetX = 64;
-      setZeusSpeech('Zzz…夢見一座小魚乾山… ☁️');
+      setZeusSpeech('Zzz…夢見瑤瑤輕輕摸著我的小肚皮… ☁️💗');
       AudioEngine.tone(440, 0.14, 'sine', 0.06, 0, 330);
       gainXp(8);
+      if (state.lastRoutine === 'eat' && state.stats.hunger >= 85) {
+        state.chubbyCount = (state.chubbyCount || 0) + 1;
+        const bonus = Math.round(18 * (1 + getTalentLv('love') * 0.2));
+        state.fish += bonus;
+        state.yaoyaoBond = (state.yaoyaoBond || 0) + 8;
+        gainXp(18);
+        showToast(`🍩 觸發「吃飽就睡圓滾滾循環」！魚乾 +${bonus}、思念 +8！`, 'mint');
+        spawnFloatText(z.x + 12, z.y - 8, '呼嚕好眠!', '#f28cb1');
+      }
+      state.lastRoutine = 'nap';
     } else if (kind === 'groom') {
       state.stats.fluff = clamp(state.stats.fluff + 28, 0, 100);
       state.stats.mood = clamp(state.stats.mood + 10, 0, 100);
@@ -2598,6 +2808,34 @@
       AudioEngine.coin();
       spawnParticles(z.x + 20, z.y + 4, '#fff6b0', 10, 'star');
       gainXp(12);
+    } else if (kind === 'letter') {
+      const loveMult = 1 + getTalentLv('love') * 0.2;
+      const bondGain = Math.round(12 * loveMult);
+      state.yaoyaoBond = (state.yaoyaoBond || 0) + bondGain;
+      state.stats.mood = clamp(state.stats.mood + 16, 0, 100);
+      state.stats.fluff = clamp(state.stats.fluff + 12, 0, 100);
+      z.action = 'happy';
+      z.actionTimer = 2.4;
+      // Launch glowing starlight paper plane into the heaven sky!
+      runtime.starPlanes = runtime.starPlanes || [];
+      runtime.starPlanes.push({ x: z.x + 22, y: z.y + 8, vx: 42, vy: -24, life: 3.2 });
+      spawnParticles(z.x + 20, z.y + 8, '#f28cb1', 12, 'star');
+      spawnFloatText(z.x + 14, z.y - 6, `+${bondGain} 💗`, '#f28cb1');
+      AudioEngine.coin();
+      gainXp(Math.round(14 * loveMult));
+      if (Math.random() < 0.45) {
+        const reply = YAOYAO_REPLIES[Math.floor(Math.random() * YAOYAO_REPLIES.length)];
+        const bonusFish = Math.round(25 * loveMult);
+        state.fish += bonusFish;
+        setZeusSpeech('收到瑤瑤的夢境回音了！我最愛瑤瑤💗💗', 4.2);
+        showToast(`🌙 瑤瑤的夢境回音：${reply}（魚乾 +${bonusFish}）`, 'mint');
+        addDiary(`💌 收到瑤瑤的夢境回音：${reply}（+${bonusFish} 魚乾）`, 'win');
+      } else {
+        setZeusSpeech('星光紙飛機出發！我最愛瑤瑤💗💗', 3.4);
+        showToast(`💌 星光信飛往人間了！思念羈絆 +${bondGain}！`, 'gold');
+        addDiary(`💌 宙斯折了一架星光紙飛機寄給親愛的瑤瑤（思念羈絆 +${bondGain}）。`);
+      }
+      checkStoryUnlocks();
     }
     updateUI();
     saveState();
@@ -2613,7 +2851,7 @@
     }
     const qTier = getQitouTier();
     const qMaxHp = Math.round((110 + Math.min(state.repels * 18, 190)) * qTier.hpMult);
-    const zMaxHp = 100 + Math.min((state.level - 1) * 10, 80);
+    const zMaxHp = 100 + Math.min((state.level - 1) * 10, 80) + getTalentLv('chubby') * 20;
 
     const sf = runtime.sf;
     sf.active = true;
@@ -2733,6 +2971,8 @@
     const fq = sf.qitou;
     if (sf.phase !== 'fight') return;
 
+    const stageAtk = getGrowthStage().atkMult * (1 + getTalentLv('swift') * 0.12);
+    dmg = Math.max(1, Math.round(dmg * stageAtk));
     fq.hp = Math.max(0, fq.hp - dmg);
     runtime.qitou.hp = fq.hp;
     sf.zeus.sp = clamp(sf.zeus.sp + 10, 0, 100);
@@ -2774,6 +3014,7 @@
       state.stats.mood = clamp(state.stats.mood + 18, 0, 100);
       state.stats.fluff = clamp(state.stats.fluff + 12, 0, 100);
       runtime.threat = 0;
+      runtime.raidCheckTimer = 100 + Math.random() * 95;
 
       setZeusSpeech(isPerfect ? `我最愛瑤瑤💗💗 PERFECT！+${reward}🐟` : `K.O.！我最愛瑤瑤💗💗 +${reward}🐟`, 3.0);
       setQitouSpeech('可惡…宙斯嘅波動拳點解咁痛㗎——！', 2.4);
@@ -2790,6 +3031,7 @@
       state.fish -= lost;
       state.stats.energy = clamp(state.stats.energy - 12, 0, 100);
       runtime.threat = 0;
+      runtime.raidCheckTimer = 100 + Math.random() * 95;
       setZeusSpeech('唔甘心…我去升級道具再報仇！😿', 2.8);
       setQitouSpeech('嘿嘿！搶咗你幾條魚乾，走先啦！', 2.4);
       showToast(`😿 宙斯體力不支被柒頭搶走 ${lost} 條小魚乾，快升級道具報仇！`, 'danger');
@@ -2875,6 +3117,7 @@
     state.stats.mood = clamp(state.stats.mood + 16, 0, 100);
     state.stats.fluff = clamp(state.stats.fluff + 10, 0, 100);
     runtime.threat = 0;
+      runtime.raidCheckTimer = 100 + Math.random() * 95;
 
     AudioEngine.victory();
     setZeusSpeech(`搞定！柒頭飛走啦！+${reward}🐟 👑`, 3.6);
@@ -3027,6 +3270,44 @@
         const drawC = flipX ? (cols - 1 - c) : c;
         ctx.fillRect(ix + drawC * scale, iy + r * scale, scale, scale);
       }
+    }
+  }
+
+  function drawZeusEvolution(x, y, flipX) {
+    const st = getGrowthStage().stage;
+    const ix = Math.round(x), iy = Math.round(y);
+    // Stage 3+: Animated 16-Bit Angel Wings behind/beside Zeus!
+    if (st >= 3) {
+      const flap = Math.round(Math.sin(runtime.t * 8) * 2);
+      const wingMain = st >= 4 ? '#fff6b0' : '#f4f1ff';
+      const wingEdge = st >= 4 ? '#f5c451' : '#a98bff';
+      // Left wing
+      ctx.fillStyle = wingEdge;
+      ctx.fillRect(ix - 5, iy + 15 + flap, 8, 9);
+      ctx.fillStyle = wingMain;
+      ctx.fillRect(ix - 4, iy + 16 + flap, 6, 6);
+      ctx.fillRect(ix - 7, iy + 14 + flap, 4, 4);
+      // Right wing
+      ctx.fillStyle = wingEdge;
+      ctx.fillRect(ix + 35, iy + 15 + flap, 8, 9);
+      ctx.fillStyle = wingMain;
+      ctx.fillRect(ix + 36, iy + 16 + flap, 6, 6);
+      ctx.fillRect(ix + 41, iy + 14 + flap, 4, 4);
+    }
+    // Stage 2+: Cute rosy pink blush on chubby cheeks
+    if (st >= 2) {
+      ctx.fillStyle = '#f28cb1';
+      ctx.fillRect(ix + 9, iy + 19, 3, 2);
+      ctx.fillRect(ix + 25, iy + 19, 3, 2);
+    }
+    // Stage 4: Floating warm pink heart sparkles orbiting Zeus
+    if (st >= 4) {
+      const hx = ix + 18 + Math.round(Math.cos(runtime.t * 3.2) * 18);
+      const hy = iy + 6 + Math.round(Math.sin(runtime.t * 4.4) * 5);
+      ctx.fillStyle = '#f28cb1';
+      ctx.fillRect(hx, hy, 3, 3);
+      ctx.fillStyle = '#fff6b0';
+      ctx.fillRect(hx + 1, hy, 1, 1);
     }
   }
 
@@ -3463,6 +3744,7 @@
     }
 
     drawSprite(zSprite, ZEUS_PAL, z.x, z.y + bobY, 2, z.dir < 0);
+    drawZeusEvolution(z.x, z.y + bobY, z.dir < 0);
     drawZeusCosmetic(z.x, z.y + bobY, z.dir < 0);
 
     // Sleep Zzz animation
@@ -3542,6 +3824,31 @@
   }
 
   function renderVFX() {
+    // Flying Starlight Paper Planes carrying love to Yaoyao
+    if (Array.isArray(runtime.starPlanes) && runtime.starPlanes.length > 0) {
+      for (let i = runtime.starPlanes.length - 1; i >= 0; i--) {
+        const p = runtime.starPlanes[i];
+        p.x += p.vx * 0.016;
+        p.y += p.vy * 0.016;
+        p.life -= 0.016;
+        if (p.life <= 0 || p.y < -16 || p.x > W + 16) {
+          runtime.starPlanes.splice(i, 1);
+          continue;
+        }
+        const px = Math.round(p.x), py = Math.round(p.y);
+        // Pink-gold pixel sparkle trail
+        ctx.fillStyle = '#f28cb1';
+        ctx.fillRect(px - 6, py + 3, 3, 2);
+        ctx.fillStyle = '#f5c451';
+        ctx.fillRect(px - 11, py + 5, 2, 2);
+        // Paper plane body
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(px, py, 8, 3);
+        ctx.fillRect(px + 2, py - 2, 5, 2);
+        ctx.fillStyle = '#ffd6e7';
+        ctx.fillRect(px + 1, py + 3, 5, 2);
+      }
+    }
     // Active weapon effects
     runtime.vfx.forEach(v => {
       const p = clamp(v.t / v.dur, 0, 1);
@@ -3790,13 +4097,27 @@
       return;
     }
 
-    // Threat buildup & Qitou raid AI
+    // Calm random Qitou appearance (no frequent fixed countdown!)
     const q = runtime.qitou;
     if (!q.active) {
-      const threatRate = state.weather === 'rain' ? 1.4 : 2.8;
-      runtime.threat = clamp(runtime.threat + dt * threatRate, 0, 100);
-      if (runtime.threat >= 100) {
-        startQitouRaid(false);
+      if (typeof runtime.raidCheckTimer !== 'number') runtime.raidCheckTimer = 85 + Math.random() * 85;
+      runtime.raidCheckTimer -= dt;
+      // Gentle ambient ripple for indicator
+      runtime.threat = Math.max(0, Math.min(35, Math.round(12 + Math.sin(runtime.t * 0.6) * 8)));
+      if (runtime.raidCheckTimer <= 0) {
+        const modalOpen = !!document.querySelector('.modal-backdrop.open');
+        const isNapping = runtime.zeus.action === 'nap';
+        if (modalOpen || isNapping) {
+          runtime.raidCheckTimer = 35 + Math.random() * 35;
+        } else {
+          const chance = state.weather === 'rain' ? 0.25 : 0.42;
+          if (Math.random() < chance) {
+            runtime.raidCheckTimer = 100 + Math.random() * 90;
+            startQitouRaid(false);
+          } else {
+            runtime.raidCheckTimer = 50 + Math.random() * 65;
+          }
+        }
       }
     } else {
       if (q.speechTimer > 0) q.speechTimer -= dt;
@@ -4120,6 +4441,8 @@
       return;
     }
 
+    const dmgRed = Math.max(0.45, 1 - getTalentLv('shield') * 0.10);
+    dmg = Math.max(1, Math.round(dmg * dmgRed));
     fz.hp = Math.max(0, fz.hp - dmg);
     fz.state = 'hurt';
     fz.stateTimer = 0.30;
@@ -4241,6 +4564,7 @@
       zFlip = Math.floor(runtime.t * 22) % 2 === 0; // Rapid hurricane spin!
     }
     drawSprite(zMat, ZEUS_PAL, fz.x, fz.y, 2, zFlip);
+    drawZeusEvolution(fz.x, fz.y, zFlip);
     drawZeusCosmetic(fz.x, fz.y, zFlip);
 
     // Block Shield Aura
@@ -4434,7 +4758,7 @@
       superBtn.classList.toggle('ready', spVal >= 100);
       superSub.textContent = spVal >= 100 ? 'U • 滿格可發射！' : `U • 集氣 ${spVal}%`;
     } else {
-      threatTag.textContent = `👀 柒頭潛伏度 ${threatPct}%`;
+      threatTag.textContent = '☁️ 雲端平靜（柒頭隨機出沒）';
       threatTag.classList.remove('alert');
       stateTag.classList.remove('alert');
       document.getElementById('battleBar').classList.remove('active-raid');
@@ -4802,11 +5126,76 @@
     el.innerHTML = state.patchNotes.map(n => `<div>${n}</div>`).join('');
   }
 
+  function renderGrowth() {
+    const card = document.getElementById('growthStageCard');
+    const list = document.getElementById('talentList');
+    if (!card || !list) return;
+    const gst = getGrowthStage();
+    const nextStage = GROWTH_STAGES.find(s => s.minLv > state.level);
+    const xpNeed = state.level * 100;
+    card.innerHTML = `
+      <strong>${gst.title}</strong>（LV.${state.level} • XP ${state.xp}/${xpNeed}）<br>
+      <span style="color:var(--gold);">${gst.perk}</span><br>
+      <span style="font-size:10px; color:var(--text-muted);">${nextStage ? `下一階段：${nextStage.title}（需 LV.${nextStage.minLv}）` : '✨ 已達最高天堂守護神形態！'} • 💗 思念瑤瑤：${state.yaoyaoBond || 0}</span>
+    `;
+    list.innerHTML = TALENTS.map(t => {
+      const lv = getTalentLv(t.id);
+      const isMax = lv >= t.maxLv;
+      const cost = Math.round(t.baseCost * Math.pow(1.45, lv));
+      return `
+        <div class="item-card" style="padding:8px 10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <div style="font-weight:800; font-size:12px;">${t.icon} ${t.name} <span class="item-tag lv">Lv.${lv}/${t.maxLv}</span></div>
+              <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">${t.desc}</div>
+            </div>
+            ${isMax
+              ? `<span class="item-tag" style="color:var(--mint);">★ 已滿級</span>`
+              : `<button type="button" class="px-btn sm gold" data-talent-id="${t.id}">🐟 ${cost} 修煉</button>`}
+          </div>
+        </div>
+      `;
+    }).join('');
+    list.querySelectorAll('button[data-talent-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.talentId;
+        const t = TALENTS.find(x => x.id === id);
+        if (!t) return;
+        const lv = getTalentLv(id);
+        if (lv >= t.maxLv) return;
+        const cost = Math.round(t.baseCost * Math.pow(1.45, lv));
+        if (state.fish < cost) {
+          showToast(`小魚乾不夠！需要 ${cost} 條小魚乾才能修煉【${t.name}】`, 'danger');
+          return;
+        }
+        state.fish -= cost;
+        state.talents = state.talents || {};
+        state.talents[id] = lv + 1;
+        AudioEngine.victory();
+        showToast(`🌟 【${t.name}】提升至 Lv.${lv + 1}！宙斯變得更強更健康了！`, 'mint');
+        addDiary(`🌟 宙斯完成天堂修煉：【${t.name}】升至 Lv.${lv + 1}！`, 'win');
+        spawnParticles(runtime.zeus.x + 20, runtime.zeus.y + 12, '#f5c451', 14, 'star');
+        updateUI();
+        saveState();
+      });
+    });
+  }
+
   function updateUI() {
     document.getElementById('uiDay').textContent = state.day;
     document.getElementById('uiFish').textContent = state.fish;
     document.getElementById('uiRepels').textContent = state.repels;
-    document.getElementById('uiLevelChip').textContent = `LV.${state.level} 天堂萌主`;
+    const gst = getGrowthStage();
+    document.getElementById('uiLevelChip').textContent = `LV.${state.level} ${gst.title.replace(/^[^\s]+\s/, '')}`;
+    const bondEl = document.getElementById('numBond');
+    const barBond = document.getElementById('barBond');
+    if (bondEl) bondEl.textContent = state.yaoyaoBond || 0;
+    if (barBond) barBond.style.width = `${Math.min(100, (state.yaoyaoBond || 0) % 100 || ((state.yaoyaoBond || 0) > 0 ? 100 : 0))}%`;
+    const gstEl = document.getElementById('uiGrowthStageText');
+    if (gstEl) gstEl.textContent = gst.title;
+    const chubEl = document.getElementById('uiChubbyBadge');
+    if (chubEl) chubEl.textContent = `🍩 吃飽睡循環 ${state.chubbyCount || 0} 次`;
+    renderGrowth();
     const ph = getPhaseCfg();
     const wt = WEATHERS.find(w => w.id === state.weather) || WEATHERS[0];
     document.getElementById('btnSkyToggle').textContent = ph.label;
@@ -4831,6 +5220,8 @@
     document.getElementById('btnPlay').addEventListener('click', () => doCareAction('play'));
     document.getElementById('btnNap').addEventListener('click', () => doCareAction('nap'));
     document.getElementById('btnGroom').addEventListener('click', () => doCareAction('groom'));
+    const btnLet = document.getElementById('btnLetterYaoyao');
+    if (btnLet) btnLet.addEventListener('click', () => doCareAction('letter'));
     document.getElementById('btnSummonQitou').addEventListener('click', () => startQitouRaid(true));
 
     // Clicking canvas pets Zeus (or bonks Qitou!)
@@ -5074,6 +5465,10 @@
     if (!Array.isArray(merged.diary)) merged.diary = base.diary;
     if (typeof merged.bgmOn !== 'boolean') merged.bgmOn = base.bgmOn;
     if (!merged.lastSeenAt) merged.lastSeenAt = Date.now();
+    if (typeof merged.yaoyaoBond !== 'number') merged.yaoyaoBond = 10;
+    if (typeof merged.chubbyCount !== 'number') merged.chubbyCount = 0;
+    if (!merged.talents || typeof merged.talents !== 'object') merged.talents = { chubby: 0, swift: 0, shield: 0, love: 0, dream: 0 };
+    if (Array.isArray(merged.unlockedChapters) && !merged.unlockedChapters.includes('ch0')) merged.unlockedChapters.unshift('ch0');
     return merged;
   }
 
