@@ -950,6 +950,175 @@
   ::-webkit-scrollbar { width: 8px; }
   ::-webkit-scrollbar-track { background: var(--bg-well); }
   ::-webkit-scrollbar-thumb { background: var(--border-hi); border: 1px solid var(--bg-well); }
+
+  /* ===== v3.0 Tamagotchi Fusion UI & Shell Mode ===== */
+  .tama-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+  @media (max-width: 640px) {
+    .tama-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .tama-call-badge {
+    position: absolute;
+    left: 8px;
+    bottom: 28px;
+    z-index: 12;
+    display: none;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    background: rgba(245, 196, 81, 0.94);
+    color: #151226;
+    border: 2px solid #fff6b0;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 #090712;
+    animation: pxBlink 0.9s steps(2, start) infinite;
+  }
+  .tama-call-badge.active { display: inline-flex; }
+
+  .tama-shell-top, .tama-icon-strip, .tama-hw-buttons { display: none; }
+
+  body.tama-shell-mode .top-bar,
+  body.tama-shell-mode .side-panel,
+  body.tama-shell-mode .care-panel,
+  body.tama-shell-mode .battle-bar { display: none !important; }
+
+  body.tama-shell-mode .main-grid {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: calc(100vh - 28px);
+  }
+  body.tama-shell-mode .stage-panel {
+    width: 100%;
+    max-width: 410px;
+    padding: 20px 22px 24px;
+    border-radius: 48% 48% 44% 44% / 40% 40% 52% 52%;
+    background: radial-gradient(circle at 30% 20%, #89b4d8 0%, #5b7fa6 58%, #3c5478 100%);
+    border: 4px solid #efeaf8;
+    box-shadow:
+      inset 4px 4px 0 rgba(255,255,255,0.35),
+      inset -6px -8px 0 rgba(15,12,30,0.45),
+      0 14px 36px rgba(0,0,0,0.65);
+    position: relative;
+  }
+  body.tama-shell-mode .stage-panel::before,
+  body.tama-shell-mode .stage-panel::after {
+    content: "";
+    position: absolute;
+    top: -18px;
+    width: 58px;
+    height: 44px;
+    background: #6c8eb5;
+    border: 4px solid #efeaf8;
+    z-index: -1;
+  }
+  body.tama-shell-mode .stage-panel::before {
+    left: 48px;
+    border-radius: 14px 40px 0 0;
+    transform: rotate(-18deg);
+  }
+  body.tama-shell-mode .stage-panel::after {
+    right: 48px;
+    border-radius: 40px 14px 0 0;
+    transform: rotate(18deg);
+  }
+  body.tama-shell-mode .tama-shell-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding: 0 18px;
+  }
+  body.tama-shell-mode .tama-logo {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: #fff6b0;
+    text-shadow: 2px 2px 0 #151226;
+  }
+  body.tama-shell-mode .tama-icon-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin: 5px 8px;
+  }
+  body.tama-shell-mode .tama-ico {
+    text-align: center;
+    padding: 4px 2px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(17, 14, 33, 0.55);
+    border: 2px solid rgba(239, 234, 248, 0.25);
+    color: #d8d2ea;
+    cursor: pointer;
+    user-select: none;
+  }
+  body.tama-shell-mode .tama-ico.sel {
+    background: var(--gold);
+    color: #151226;
+    border-color: #fff6b0;
+    box-shadow: 0 0 0 2px #151226;
+  }
+  body.tama-shell-mode .tama-ico.call-lit {
+    background: var(--pink);
+    color: #151226;
+    animation: pxBlink 0.7s steps(2, start) infinite;
+  }
+  body.tama-shell-mode .tama-hw-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 22px;
+    margin-top: 14px;
+  }
+  body.tama-shell-mode .tama-hw-btn {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 3px solid #151226;
+    background: radial-gradient(circle at 35% 30%, #fff6b0, #f5c451 65%, #b9821d);
+    color: #151226;
+    font-family: var(--font-px);
+    font-weight: 900;
+    font-size: 11px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #151226, inset 2px 2px 0 rgba(255,255,255,0.65);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+  }
+  body.tama-shell-mode .tama-hw-btn:nth-child(2) { margin-top: 12px; }
+  body.tama-shell-mode .tama-hw-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #151226;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .form-card {
+    background: var(--bg-card);
+    border: 2px solid var(--border-dim);
+    padding: 7px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .form-card.active-form {
+    border-color: var(--gold);
+    box-shadow: inset 0 0 0 1px rgba(245,196,81,0.35);
+  }
+
 </style>
 </head>
 <body>
@@ -974,7 +1143,7 @@
       </div>
       <div>
         <div class="brand-title">✦ 宙斯的天堂日常：反擊柒頭！</div>
-        <div class="brand-sub">16-Bit 口袋寵物 v2.0 • Go 雲端同步 / 街霸 / 天氣 <span class="sync-pill" id="uiSyncPill">☁️ 本機模式</span></div>
+        <div class="brand-sub">16-Bit 電子雞融合版 v3.0 • Go 雲端同步 / 街霸 / 天氣 <span class="sync-pill" id="uiSyncPill">☁️ 本機模式</span></div>
       </div>
     </div>
 
@@ -987,6 +1156,7 @@
     <div class="top-controls">
       <button type="button" class="px-btn sm" id="btnSkyToggle" title="切換日夜時段（自動循環）">🌙 星空</button>
       <button type="button" class="px-btn sm" id="btnWeatherToggle" title="切換天堂天氣">☁️ 晴朗</button>
+      <button type="button" class="px-btn sm" id="btnTamaShell" title="切換經典電子雞蛋形掌機外觀">🥚 掌機模式</button>
       <button type="button" class="px-btn sm" id="btnBgmToggle" title="16-Bit 背景音樂開關">🎵 音樂</button>
       <button type="button" class="px-btn sm" id="btnSoundToggle" title="音效開關">🔊 音效</button>
       <button type="button" class="px-btn sm" id="btnSaveModal" title="存檔與部署資訊">💾 存檔</button>
@@ -997,6 +1167,16 @@
   <main class="main-grid">
     <!-- Left Column: 16-bit Canvas & Action Controls -->
     <section class="px-panel stage-panel">
+      <div class="tama-shell-top">
+        <span class="tama-logo">✦ ZEUS-GOTCHI v3.0</span>
+        <button type="button" class="px-btn sm" id="btnExitTamaShell">🖥️ 返回標準版</button>
+      </div>
+      <div class="tama-icon-strip" id="tamaIconsTop">
+        <div class="tama-ico sel" data-tama="feed">🐟主食</div>
+        <div class="tama-ico" data-tama="snack">🍡點心</div>
+        <div class="tama-ico" data-tama="clean">🧹鏟屎</div>
+        <div class="tama-ico" data-tama="lights">💡關燈</div>
+      </div>
       <div class="canvas-frame" id="canvasFrame" title="點擊宙斯可以摸摸頭喔！">
         <canvas id="gameCanvas" width="320" height="210"></canvas>
 
@@ -1009,7 +1189,20 @@
         </div>
         <div class="speech-overlay" id="zeusSpeechEl"></div>
         <div class="speech-overlay qitou" id="qitouSpeechEl"></div>
+        <button type="button" class="tama-call-badge" id="uiTamaCallBadge">📣 呼叫燈</button>
         <div class="tap-hint" id="uiTapHint">點擊宙斯摸頭 • 柒頭來襲自動切換街霸模式</div>
+      </div>
+
+      <div class="tama-icon-strip" id="tamaIconsBottom">
+        <div class="tama-ico" data-tama="guess">👈猜向</div>
+        <div class="tama-ico" data-tama="letter">💌寄信</div>
+        <div class="tama-ico" data-tama="raid">😈街霸</div>
+        <div class="tama-ico" data-tama="call">📣呼叫</div>
+      </div>
+      <div class="tama-hw-buttons">
+        <button type="button" class="tama-hw-btn" id="btnTamaA"><span>A</span><span style="font-size:9px;">切換</span></button>
+        <button type="button" class="tama-hw-btn" id="btnTamaB"><span>B</span><span style="font-size:9px;">確認</span></button>
+        <button type="button" class="tama-hw-btn" id="btnTamaC"><span>C</span><span style="font-size:9px;">返回</span></button>
       </div>
 
       <!-- Street Fighter Battle Controls (Auto-switches on Qitou Raid) -->
@@ -1094,6 +1287,24 @@
             <span class="sub">街霸攻防對決！</span>
           </button>
         </div>
+        <div class="tama-row">
+          <button type="button" class="px-btn care-btn" id="btnSnack">
+            <span>🍡 肉泥點心</span>
+            <span class="sub">心情+28 • 思念+5</span>
+          </button>
+          <button type="button" class="px-btn care-btn" id="btnCleanPoop">
+            <span>🧹 清理便便</span>
+            <span class="sub" id="subPoopCount">雲朵乾乾淨淨</span>
+          </button>
+          <button type="button" class="px-btn care-btn" id="btnLights">
+            <span id="lblLights">💡 關燈睡覺</span>
+            <span class="sub" id="subLights">星夜好眠儀式</span>
+          </button>
+          <button type="button" class="px-btn care-btn mint" id="btnGuessGame">
+            <span>👈👉 猜方向</span>
+            <span class="sub">電子雞 10 秒小遊戲</span>
+          </button>
+        </div>
         <button type="button" class="px-btn care-btn" id="btnLetterYaoyao" style="width:100%; margin-top:8px; border-color:var(--pink); background:linear-gradient(90deg, rgba(242,140,177,0.18), rgba(245,196,81,0.14)); flex-direction:row; justify-content:space-between; align-items:center; padding:8px 12px;">
           <span style="font-weight:800; color:#ffd6e7;">💌 給親愛的瑤瑤寄星光信</span>
           <span class="sub" style="color:var(--gold);">思念羈絆+12 • 觸發夢境回音💗</span>
@@ -1170,6 +1381,9 @@
           <strong>🌱 宙斯的天堂蛻變之路</strong><br>
           從在瑤瑤懷裡「吃飽睡、睡醒吃」的小胖貓，一步步進化成展翼守護天使！
         </div>
+        <div style="font-size:11px; font-weight:800; color:var(--gold); margin:6px 0 4px;">🌿 電子雞照護分歧圖鑑（自由切換・永不生病）</div>
+        <div class="form-grid" id="formGalleryGrid"></div>
+        <div style="font-size:11px; font-weight:800; color:var(--sky); margin:6px 0 4px;">💪 天堂永久修煉天賦</div>
         <div id="talentList" style="display:flex; flex-direction:column; gap:8px;"></div>
       </div>
 
@@ -1331,6 +1545,27 @@
     </div>
     <div class="story-dialog" id="offlineSummaryBody"></div>
     <button type="button" class="px-btn gold" id="btnClaimOffline">🐟 收下離線獎勵並摸摸宙斯！</button>
+  </div>
+</div>
+
+
+<!-- Tamagotchi Classic Left/Right Guessing Mini-Game Modal -->
+<div class="modal-backdrop" id="guessModal" aria-hidden="true">
+  <div class="px-panel modal-card">
+    <div class="modal-title">
+      <span>👈👉 經典電子雞：猜宙斯轉哪邊！</span>
+      <button type="button" class="px-btn sm" id="btnCloseGuess">✕</button>
+    </div>
+    <div class="story-dialog" style="text-align:center;">
+      <div id="guessRoundInfo" style="font-weight:800; color:var(--gold); margin-bottom:6px;">第 1 / 5 回合 • 猜對 0 次（贏 3 次拿大獎！）</div>
+      <div id="guessStageVisual" style="font-size:30px; margin:10px 0;">🐱 ❓</div>
+      <div id="guessFeedback" style="font-size:12px; color:var(--text-muted); min-height:20px;">宙斯正晃著小短腿，猜猜他等一下會轉向左邊還是右邊？</div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <button type="button" class="px-btn gold" id="btnGuessLeft">⬅️ 猜左邊！</button>
+      <button type="button" class="px-btn gold" id="btnGuessRight">➡️ 猜右邊！</button>
+    </div>
+    <button type="button" class="px-btn mint" id="btnGuessAgain" style="display:none;">🔄 再玩一局！</button>
   </div>
 </div>
 
@@ -2257,6 +2492,218 @@
     return (state.talents && Number(state.talents[id])) || 0;
   }
 
+  const ZEUS_FORMS = [
+    { id: 'classic', icon: '🐱', name: '經典藍白曼基康', desc: '原汁原味的圓滾滾藍白小天使', condText: '初始解鎖', check: () => true },
+    { id: 'chubby',  icon: '🍩', name: '吃飽睡胖胖天使', desc: '臉頰更圓鼓鼓，偶爾飄出小魚乾星星', condText: '吃飽睡循環 2 次 或 吃點心 5 次', check: () => (state.chubbyCount || 0) >= 2 || (state.snackCount || 0) >= 5 },
+    { id: 'fighter', icon: '🥊', name: '街霸短腿武神',   desc: '頭頂燃起金紅鬥氣火花，拳拳到肉', condText: '擊退柒頭 3 次 或 修煉天賦 2 次', check: () => state.repels >= 3 || Object.values(state.talents || {}).reduce((a,b)=>a+b,0) >= 2 },
+    { id: 'angel',   icon: '💗', name: '瑤瑤的暖心天使', desc: '粉金愛心星光環繞，思念永不熄滅', condText: '思念瑤瑤 ≥ 40 或 回應呼叫 3 次', check: () => (state.yaoyaoBond || 0) >= 40 || (state.discipline || 0) >= 3 }
+  ];
+
+  const TAMA_ICONS = [
+    { id: 'feed',   label: '🐟主食' },
+    { id: 'snack',  label: '🍡點心' },
+    { id: 'clean',  label: '🧹鏟屎' },
+    { id: 'lights', label: '💡關燈' },
+    { id: 'guess',  label: '👈猜向' },
+    { id: 'letter', label: '💌寄信' },
+    { id: 'raid',   label: '😈街霸' },
+    { id: 'call',   label: '📣呼叫' }
+  ];
+
+  function checkFormUnlocks() {
+    if (!Array.isArray(state.unlockedForms)) state.unlockedForms = ['classic'];
+    let newly = null;
+    ZEUS_FORMS.forEach(f => {
+      if (!state.unlockedForms.includes(f.id) && f.check()) {
+        state.unlockedForms.push(f.id);
+        newly = f;
+        addDiary(`🌿 解鎖電子雞分歧形態【${f.icon} ${f.name}】！可於成長分頁自由切換！`, 'win');
+      }
+    });
+    if (newly) {
+      AudioEngine.victory();
+      showToast(`🌿 解鎖新形態【${newly.icon} ${newly.name}】！快去「🌟 成長」換上！`, 'mint');
+    }
+  }
+
+  function spawnCloudPoop() {
+    if (!Array.isArray(state.poops)) state.poops = [];
+    if (state.poops.length >= 4) return;
+    const px = Math.round(92 + Math.random() * 145);
+    const py = 152 + Math.round(Math.random() * 6);
+    const gold = Math.random() < 0.16;
+    state.poops.push({ x: px, y: py, gold });
+    AudioEngine.tone(240, 0.08, 'triangle', 0.06, 0, 170);
+    if (gold) {
+      showToast('✨ 宙斯拉出一顆稀有的「黃金雲朵便便」！快清理換魚乾！', 'gold');
+    }
+    saveState();
+  }
+
+  function cleanAllPoops() {
+    AudioEngine.init();
+    if (!Array.isArray(state.poops) || state.poops.length === 0) {
+      showToast('✨ 雲朵地板乾乾淨淨，暫時沒有便便要清理！');
+      return;
+    }
+    const count = state.poops.length;
+    let totalFish = 0;
+    state.poops.forEach(p => { totalFish += p.gold ? 25 : 8; });
+    state.poops = [];
+    runtime.flushWave = { active: true, x: W + 24 };
+    AudioEngine.tone(520, 0.12, 'sine', 0.08, 0, 780);
+    AudioEngine.tone(660, 0.14, 'sine', 0.08, 0.1, 980);
+    state.fish += totalFish;
+    state.stats.mood = clamp(state.stats.mood + 12, 0, 100);
+    state.stats.fluff = clamp(state.stats.fluff + 8, 0, 100);
+    gainXp(10 * count);
+    setZeusSpeech('哇～雲朵地板亮晶晶，好舒服！✨', 3.0);
+    showToast(`🧹 沖水清理了 ${count} 坨雲朵便便！獲得 +${totalFish} 🐟`, 'mint');
+    addDiary(`🧹 啟動經典波浪沖洗清理了 ${count} 坨雲朵便便，收穫 ${totalFish} 小魚乾！`);
+    resolveTamaCall('clean');
+    updateUI();
+    saveState();
+  }
+
+  function toggleLightsOut() {
+    AudioEngine.init();
+    state.lightsOff = !state.lightsOff;
+    if (state.lightsOff) {
+      runtime.lightsOffAt = Date.now();
+      runtime.zeus.action = 'nap';
+      runtime.zeus.actionTimer = 9999;
+      runtime.zeus.targetX = 56;
+      AudioEngine.tone(440, 0.15, 'sine', 0.07, 0, 260);
+      setZeusSpeech('關燈啦～晚安瑤瑤，我最愛瑤瑤💗💗 Zzz…', 3.6);
+      showToast('💡 已為宙斯關燈蓋好雲朵被子，進入星夜好眠模式！', 'mint');
+      resolveTamaCall('lights');
+    } else {
+      const sleptSec = runtime.lightsOffAt ? (Date.now() - runtime.lightsOffAt) / 1000 : 0;
+      runtime.lightsOffAt = 0;
+      runtime.zeus.action = 'happy';
+      runtime.zeus.actionTimer = 2.4;
+      AudioEngine.coin();
+      if (sleptSec >= 5) {
+        state.stats.energy = 100;
+        state.fish += 15;
+        state.yaoyaoBond = (state.yaoyaoBond || 0) + 10;
+        gainXp(15);
+        setZeusSpeech('早安！我剛剛夢見瑤瑤在摸我頭喔☀️💗', 3.8);
+        showToast('☀️ 宙斯睡飽起床啦！好眠獎勵：魚乾 +15、思念瑤瑤 +10！', 'gold');
+        addDiary('☀️ 宙斯在星夜小夜燈下睡得超香甜，醒來獲得好眠獎勵（+15 魚乾、+10 思念）！', 'win');
+      } else {
+        setZeusSpeech('開燈囉！伸個懶腰～ ☀️', 2.4);
+      }
+    }
+    updateUI();
+    saveState();
+  }
+
+  function triggerTamaCall() {
+    if (runtime.tamaCall || runtime.sf.active || state.lightsOff) return;
+    const pool = [];
+    if (Array.isArray(state.poops) && state.poops.length > 0) {
+      pool.push({ type: 'clean', text: '📣 呼叫：雲朵上有便便，幫我沖水清理嘛！' });
+    }
+    if (state.stats.energy < 65 || state.timePhase === 'night') {
+      pool.push({ type: 'lights', text: '📣 呼叫：宙斯打哈欠了，幫我關燈睡覺吧！' });
+    }
+    pool.push(
+      { type: 'snack',  text: '📣 呼叫：嘴饞想吃瑤瑤特調肉泥點心！' },
+      { type: 'pet',    text: '📣 呼叫：翻出肚皮想討摸摸！' },
+      { type: 'letter', text: '📣 呼叫：突然好想瑤瑤，寄封星光信吧！' },
+      { type: 'guess',  text: '📣 呼叫：來玩一局經典猜方向小遊戲！' }
+    );
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    runtime.tamaCall = { type: pick.type, text: pick.text, timer: 45 };
+    AudioEngine.tone(1046, 0.08, 'square', 0.06, 0);
+    AudioEngine.tone(1318, 0.10, 'square', 0.06, 0.14);
+    updateTamaCallUI();
+  }
+
+  function resolveTamaCall(actionType) {
+    if (!runtime.tamaCall || runtime.tamaCall.type !== actionType) return;
+    runtime.tamaCall = null;
+    state.discipline = (state.discipline || 0) + 1;
+    state.fish += 15;
+    gainXp(15);
+    spawnParticles(runtime.zeus.x + 20, runtime.zeus.y + 8, '#fff6b0', 14, 'star');
+    spawnFloatText(runtime.zeus.x + 8, runtime.zeus.y - 10, '默契+1!', '#fff6b0');
+    showToast(`📣 及時回應了宙斯的呼叫！默契值 +1、獎勵 +15 🐟！`, 'gold');
+    checkFormUnlocks();
+    updateTamaCallUI();
+  }
+
+  function updateTamaCallUI() {
+    const badge = document.getElementById('uiTamaCallBadge');
+    if (badge) {
+      if (runtime.tamaCall && !runtime.sf.active) {
+        badge.textContent = runtime.tamaCall.text;
+        badge.classList.add('active');
+      } else {
+        badge.classList.remove('active');
+      }
+    }
+    const callIco = document.querySelector('.tama-ico[data-tama="call"]');
+    if (callIco) callIco.classList.toggle('call-lit', !!runtime.tamaCall);
+  }
+
+  let guessState = { round: 1, wins: 0, done: false };
+  function openGuessModal() {
+    AudioEngine.init();
+    guessState = { round: 1, wins: 0, done: false };
+    document.getElementById('guessRoundInfo').textContent = '第 1 / 5 回合 • 猜對 0 次（贏 3 次拿大獎！）';
+    document.getElementById('guessStageVisual').textContent = '🐱 ❓';
+    document.getElementById('guessFeedback').textContent = '宙斯正晃著小短腿，猜猜他等一下會轉向左邊還是右邊？';
+    document.getElementById('btnGuessLeft').disabled = false;
+    document.getElementById('btnGuessRight').disabled = false;
+    document.getElementById('btnGuessAgain').style.display = 'none';
+    document.getElementById('guessModal').classList.add('open');
+    resolveTamaCall('guess');
+  }
+
+  function playGuessTurn(pick) {
+    if (guessState.done) return;
+    const zeusDir = Math.random() < 0.5 ? 'left' : 'right';
+    const ok = (pick === zeusDir);
+    if (ok) {
+      guessState.wins += 1;
+      AudioEngine.coin();
+    } else {
+      AudioEngine.tone(260, 0.10, 'triangle', 0.06, 0, 190);
+    }
+    document.getElementById('guessStageVisual').textContent = zeusDir === 'left' ? '⬅️ 🐱' : '🐱 ➡️';
+    document.getElementById('guessFeedback').textContent = ok
+      ? `🎉 猜對了！宙斯果然轉向${zeusDir === 'left' ? '左邊' : '右邊'}！`
+      : `😜 哈哈猜錯囉～宙斯調皮轉向了${zeusDir === 'left' ? '左邊' : '右邊'}！`;
+
+    if (guessState.round >= 5) {
+      guessState.done = true;
+      document.getElementById('btnGuessLeft').disabled = true;
+      document.getElementById('btnGuessRight').disabled = true;
+      document.getElementById('btnGuessAgain').style.display = 'inline-flex';
+      const won = guessState.wins >= 3;
+      const reward = won ? 45 : 12;
+      state.fish += reward;
+      state.stats.mood = clamp(state.stats.mood + (won ? 24 : 10), 0, 100);
+      state.snacksSincePlay = 0;
+      gainXp(won ? 22 : 8);
+      document.getElementById('guessRoundInfo').textContent = won
+        ? `🏆 大勝利！（猜對 ${guessState.wins}/5 次）獲得 +${reward} 🐟！`
+        : `😊 遊戲結束（猜對 ${guessState.wins}/5 次）安慰獎 +${reward} 🐟！`;
+      if (won) {
+        AudioEngine.victory();
+        addDiary(`👈👉 經典電子雞猜方向大獲全勝（${guessState.wins}/5），賺到 ${reward} 小魚乾！`, 'win');
+      }
+      updateUI();
+      saveState();
+    } else {
+      guessState.round += 1;
+      document.getElementById('guessRoundInfo').textContent = `第 ${guessState.round} / 5 回合 • 猜對 ${guessState.wins} 次（贏 3 次拿大獎！）`;
+    }
+  }
+
+
 
   // =========================================================================
   // 3. 16-BIT WEB AUDIO CHIPTUNE SYNTH (Zero External Files)
@@ -2430,6 +2877,13 @@
       chubbyCount: 0,
       lastRoutine: '',
       talents: { chubby: 0, swift: 0, shield: 0, love: 0, dream: 0 },
+      poops: [],
+      lightsOff: false,
+      discipline: 0,
+      snackCount: 0,
+      snacksSincePlay: 0,
+      unlockedForms: ['classic'],
+      activeForm: 'classic',
       ownedCosmetics: ['halo'],
       ownedFurniture: [],
       lastSeenAt: Date.now(),
@@ -2459,6 +2913,13 @@
         unlockedChapters: Array.isArray(parsed.unlockedChapters) && parsed.unlockedChapters.length ? parsed.unlockedChapters : ['ch1'],
         ownedCosmetics: Array.isArray(parsed.ownedCosmetics) ? parsed.ownedCosmetics : ['halo'],
         ownedFurniture: Array.isArray(parsed.ownedFurniture) ? parsed.ownedFurniture : [],
+        poops: Array.isArray(parsed.poops) ? parsed.poops : [],
+        lightsOff: Boolean(parsed.lightsOff),
+        discipline: Number(parsed.discipline) || 0,
+        snackCount: Number(parsed.snackCount) || 0,
+        snacksSincePlay: Number(parsed.snacksSincePlay) || 0,
+        unlockedForms: Array.isArray(parsed.unlockedForms) && parsed.unlockedForms.length ? parsed.unlockedForms : ['classic'],
+        activeForm: parsed.activeForm || 'classic',
         lastSeenAt: parsed.lastSeenAt || Date.now(),
         equippedCosmetic: parsed.equippedCosmetic || 'halo',
         achievements: Array.isArray(parsed.achievements) ? parsed.achievements : [],
@@ -2551,6 +3012,12 @@
     meteors: [],
     threat: 0,
     raidCheckTimer: 80 + Math.random() * 80,
+    poopTimer: 28 + Math.random() * 20,
+    tamaCallTimer: 35 + Math.random() * 35,
+    tamaCall: null,
+    flushWave: { active: false, x: 0 },
+    tamaSelIdx: 0,
+    lightsOffAt: 0,
     shake: 0,
     cooldowns: {},
     zeus: {
@@ -2752,8 +3219,11 @@
         spawnFloatText(z.x + 12, z.y - 8, '胖胖幸福!', '#f28cb1');
       }
       state.lastRoutine = 'eat';
+      runtime.poopTimer = Math.min(runtime.poopTimer || 30, 14 + Math.random() * 14);
+      checkFormUnlocks();
     } else if (kind === 'pet') {
       state.stats.mood = clamp(state.stats.mood + (hasCosmetic('ribbon') ? 23 : 18), 0, 100);
+      resolveTamaCall('pet');
       state.fish += (hasCosmetic('crown') ? 12 : 6) + (state.weather === 'meteor' ? 10 : 0);
       z.action = 'happy';
       z.actionTimer = 1.8;
@@ -2778,6 +3248,7 @@
       spawnParticles(z.x + 20, z.y + 12, '#7ec8e3', 10, 'star');
       gainXp(15);
       addDiary('用逗貓棒跟宙斯玩短腿跳躍，獲得 15 個小魚乾！');
+      state.snacksSincePlay = 0;
     } else if (kind === 'nap') {
       const dreamBonus = Math.round((hasFurniture('sofa') ? 55 : 35) * (1 + getTalentLv('dream') * 0.25));
       state.stats.energy = clamp(state.stats.energy + dreamBonus, 0, 100);
@@ -2835,7 +3306,29 @@
         showToast(`💌 星光信飛往人間了！思念羈絆 +${bondGain}！`, 'gold');
         addDiary(`💌 宙斯折了一架星光紙飛機寄給親愛的瑤瑤（思念羈絆 +${bondGain}）。`);
       }
+      resolveTamaCall('letter');
+      checkFormUnlocks();
       checkStoryUnlocks();
+    } else if (kind === 'snack') {
+      state.snackCount = (state.snackCount || 0) + 1;
+      state.snacksSincePlay = (state.snacksSincePlay || 0) + 1;
+      state.stats.mood = clamp(state.stats.mood + 28, 0, 100);
+      state.yaoyaoBond = (state.yaoyaoBond || 0) + 5;
+      z.action = 'happy';
+      z.actionTimer = 2.2;
+      AudioEngine.eat();
+      spawnParticles(z.x + 20, z.y + 18, '#f28cb1', 10, 'star');
+      gainXp(10);
+      if (state.snacksSincePlay >= 3) {
+        setZeusSpeech('吃太多肉泥圓滾滾走不動啦～陪我玩一下消化嘛 😋', 3.6);
+        showToast('🍡 宙斯吃了好多瑤瑤特調肉泥，變懶洋洋了！陪他玩耍消化吧～', 'gold');
+      } else {
+        setZeusSpeech('舔舔舔～瑤瑤最愛餵我的肉泥點心！💗', 3.2);
+        showToast('🍡 餵了瑤瑤特調肉泥點心！心情 +28、思念 +5！', 'mint');
+      }
+      runtime.poopTimer = Math.min(runtime.poopTimer || 25, 16 + Math.random() * 14);
+      resolveTamaCall('snack');
+      checkFormUnlocks();
     }
     updateUI();
     saveState();
@@ -3308,6 +3801,29 @@
       ctx.fillRect(hx, hy, 3, 3);
       ctx.fillStyle = '#fff6b0';
       ctx.fillRect(hx + 1, hy, 1, 1);
+    }
+    const af = state.activeForm || 'classic';
+    if (af === 'chubby') {
+      ctx.fillStyle = '#f28cb1';
+      ctx.fillRect(ix + 8, iy + 18, 4, 3);
+      ctx.fillRect(ix + 25, iy + 18, 4, 3);
+      const fy = iy + 2 + Math.round(Math.sin(runtime.t * 5) * 2);
+      ctx.fillStyle = '#f5c451';
+      ctx.fillRect(ix + 34, fy, 4, 2);
+    } else if (af === 'fighter') {
+      const fy = Math.round((runtime.t * 18) % 10);
+      ctx.fillStyle = '#ff6b4a';
+      ctx.fillRect(ix + 4, iy + 24 - fy, 2, 3);
+      ctx.fillRect(ix + 32, iy + 22 - (10 - fy), 2, 3);
+      ctx.fillStyle = '#fff6b0';
+      ctx.fillRect(ix + 17, iy - 4 - (fy % 3), 3, 2);
+    } else if (af === 'angel') {
+      const ax = ix + 18 + Math.round(Math.cos(runtime.t * 2.8) * 16);
+      const ay = iy + 10 + Math.round(Math.sin(runtime.t * 2.8) * 7);
+      ctx.fillStyle = '#f28cb1';
+      ctx.fillRect(ax, ay, 3, 3);
+      ctx.fillStyle = '#ffd6e7';
+      ctx.fillRect(ix + 36 - (ax - ix), iy + 18 - (ay - iy) + 4, 2, 2);
     }
   }
 
@@ -3824,6 +4340,55 @@
   }
 
   function renderVFX() {
+    // 16-Bit Cloud Poops on Heaven floor
+    if (!runtime.sf.active && Array.isArray(state.poops) && state.poops.length > 0) {
+      const wig = Math.floor(runtime.t * 4) % 2;
+      state.poops.forEach(p => {
+        const px = Math.round(p.x), py = Math.round(p.y);
+        ctx.fillStyle = '#0d0b14';
+        ctx.fillRect(px - 6, py + 4, 14, 6);
+        ctx.fillRect(px - 4, py + 1, 10, 4);
+        ctx.fillRect(px - 2, py - 2, 6, 3);
+        ctx.fillStyle = p.gold ? '#f5c451' : '#9b6b43';
+        ctx.fillRect(px - 5, py + 5, 12, 4);
+        ctx.fillRect(px - 3, py + 2, 8, 3);
+        ctx.fillRect(px - 1, py - 1, 4, 3);
+        ctx.fillStyle = p.gold ? '#fff6b0' : '#c99363';
+        ctx.fillRect(px - 2, py + 2, 2, 2);
+        ctx.fillStyle = p.gold ? '#fff6b0' : '#a98bff';
+        ctx.fillRect(px - 3 + wig, py - 6, 1, 3);
+        ctx.fillRect(px + 3 - wig, py - 7, 1, 3);
+      });
+    }
+
+    // Lights-Out Cozy Nightlight Overlay + Cloud Blanket
+    if (!runtime.sf.active && state.lightsOff) {
+      ctx.fillStyle = 'rgba(11, 9, 26, 0.58)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#fff6b0';
+      ctx.fillRect(272, 20, 12, 12);
+      ctx.fillStyle = '#151226';
+      ctx.fillRect(276, 18, 10, 10);
+      const zx = Math.round(runtime.zeus.x), zy = Math.round(runtime.zeus.y);
+      ctx.fillStyle = '#7ec8e3';
+      ctx.fillRect(zx + 6, zy + 24, 26, 10);
+      ctx.fillStyle = '#e8f6ff';
+      ctx.fillRect(zx + 6, zy + 22, 26, 3);
+    }
+
+    // Classic Tamagotchi Full-Screen Pixel Wave Flush Animation!
+    if (runtime.flushWave && runtime.flushWave.active) {
+      runtime.flushWave.x -= 260 * 0.016;
+      const wx = Math.round(runtime.flushWave.x);
+      ctx.fillStyle = 'rgba(126, 200, 227, 0.78)';
+      ctx.fillRect(wx, 0, 34, H);
+      ctx.fillStyle = '#e8faff';
+      for (let wy = 8; wy < H; wy += 16) {
+        ctx.fillRect(wx - 4, wy + Math.round(Math.sin(runtime.t * 14 + wy) * 3), 6, 6);
+      }
+      if (wx < -44) runtime.flushWave.active = false;
+    }
+
     // Flying Starlight Paper Planes carrying love to Yaoyao
     if (Array.isArray(runtime.starPlanes) && runtime.starPlanes.length > 0) {
       for (let i = runtime.starPlanes.length - 1; i >= 0; i--) {
@@ -4097,6 +4662,36 @@
       return;
     }
 
+    // Tamagotchi Poop timer, Attention Call timer & Lights-Out regen
+    if (!runtime.sf.active) {
+      if (state.lightsOff) {
+        state.stats.energy = clamp(state.stats.energy + dt * 5.0, 0, 100);
+        runtime.zeus.action = 'nap';
+      } else {
+        runtime.poopTimer = (typeof runtime.poopTimer === 'number' ? runtime.poopTimer : 40) - dt;
+        if (runtime.poopTimer <= 0) {
+          if (state.stats.hunger > 45 && (state.poops || []).length < 4) spawnCloudPoop();
+          runtime.poopTimer = 55 + Math.random() * 50;
+        }
+        if (Array.isArray(state.poops) && state.poops.length > 0) {
+          state.stats.mood = clamp(state.stats.mood - dt * 0.25 * state.poops.length, 0, 100);
+        }
+        if (runtime.tamaCall) {
+          runtime.tamaCall.timer -= dt;
+          if (runtime.tamaCall.timer <= 0) {
+            runtime.tamaCall = null;
+            updateTamaCallUI();
+          }
+        } else {
+          runtime.tamaCallTimer = (typeof runtime.tamaCallTimer === 'number' ? runtime.tamaCallTimer : 60) - dt;
+          if (runtime.tamaCallTimer <= 0) {
+            triggerTamaCall();
+            runtime.tamaCallTimer = 60 + Math.random() * 45;
+          }
+        }
+      }
+    }
+
     // Calm random Qitou appearance (no frequent fixed countdown!)
     const q = runtime.qitou;
     if (!q.active) {
@@ -4106,7 +4701,7 @@
       runtime.threat = Math.max(0, Math.min(35, Math.round(12 + Math.sin(runtime.t * 0.6) * 8)));
       if (runtime.raidCheckTimer <= 0) {
         const modalOpen = !!document.querySelector('.modal-backdrop.open');
-        const isNapping = runtime.zeus.action === 'nap';
+        const isNapping = runtime.zeus.action === 'nap' || state.lightsOff;
         if (modalOpen || isNapping) {
           runtime.raidCheckTimer = 35 + Math.random() * 35;
         } else {
@@ -5126,7 +5721,39 @@
     el.innerHTML = state.patchNotes.map(n => `<div>${n}</div>`).join('');
   }
 
+  function renderFormGallery() {
+    const grid = document.getElementById('formGalleryGrid');
+    if (!grid) return;
+    const unlocked = Array.isArray(state.unlockedForms) ? state.unlockedForms : ['classic'];
+    grid.innerHTML = ZEUS_FORMS.map(f => {
+      const ok = unlocked.includes(f.id);
+      const active = (state.activeForm || 'classic') === f.id;
+      const btn = !ok
+        ? `<span class="item-tag" style="opacity:0.65;">🔒 ${f.condText}</span>`
+        : active
+          ? `<span class="item-tag lv" style="text-align:center;">✓ 使用中</span>`
+          : `<button type="button" class="px-btn sm gold" data-form-id="${f.id}">切換形態</button>`;
+      return `
+        <div class="form-card ${active ? 'active-form' : ''}">
+          <div style="font-weight:800; font-size:11px;">${f.icon} ${f.name}</div>
+          <div style="font-size:10px; color:var(--text-muted); flex:1;">${f.desc}</div>
+          ${btn}
+        </div>
+      `;
+    }).join('');
+    grid.querySelectorAll('button[data-form-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeForm = btn.dataset.formId;
+        AudioEngine.coin();
+        showToast('🌿 已切換宙斯形態！快看畫布上的可愛變化！', 'mint');
+        updateUI();
+        saveState();
+      });
+    });
+  }
+
   function renderGrowth() {
+    renderFormGallery();
     const card = document.getElementById('growthStageCard');
     const list = document.getElementById('talentList');
     if (!card || !list) return;
@@ -5196,6 +5823,16 @@
     const chubEl = document.getElementById('uiChubbyBadge');
     if (chubEl) chubEl.textContent = `🍩 吃飽睡循環 ${state.chubbyCount || 0} 次`;
     renderGrowth();
+    const poopSub = document.getElementById('subPoopCount');
+    if (poopSub) {
+      const pc = (state.poops || []).length;
+      poopSub.textContent = pc > 0 ? `地上有 ${pc} 坨便便！` : '雲朵乾乾淨淨';
+    }
+    const lblLights = document.getElementById('lblLights');
+    const subLights = document.getElementById('subLights');
+    if (lblLights) lblLights.textContent = state.lightsOff ? '☀️ 開燈起床' : '💡 關燈睡覺';
+    if (subLights) subLights.textContent = state.lightsOff ? '星夜好眠中 Zzz' : '星夜好眠儀式';
+    updateTamaCallUI();
     const ph = getPhaseCfg();
     const wt = WEATHERS.find(w => w.id === state.weather) || WEATHERS[0];
     document.getElementById('btnSkyToggle').textContent = ph.label;
@@ -5222,6 +5859,95 @@
     document.getElementById('btnGroom').addEventListener('click', () => doCareAction('groom'));
     const btnLet = document.getElementById('btnLetterYaoyao');
     if (btnLet) btnLet.addEventListener('click', () => doCareAction('letter'));
+    const btnSnack = document.getElementById('btnSnack');
+    if (btnSnack) btnSnack.addEventListener('click', () => doCareAction('snack'));
+    const btnClean = document.getElementById('btnCleanPoop');
+    if (btnClean) btnClean.addEventListener('click', cleanAllPoops);
+    const btnLights = document.getElementById('btnLights');
+    if (btnLights) btnLights.addEventListener('click', toggleLightsOut);
+    const btnGuess = document.getElementById('btnGuessGame');
+    if (btnGuess) btnGuess.addEventListener('click', openGuessModal);
+    document.getElementById('btnCloseGuess').addEventListener('click', () => document.getElementById('guessModal').classList.remove('open'));
+    document.getElementById('btnGuessLeft').addEventListener('click', () => playGuessTurn('left'));
+    document.getElementById('btnGuessRight').addEventListener('click', () => playGuessTurn('right'));
+    document.getElementById('btnGuessAgain').addEventListener('click', openGuessModal);
+
+    const callBadge = document.getElementById('uiTamaCallBadge');
+    if (callBadge) {
+      callBadge.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!runtime.tamaCall) return;
+        const tp = runtime.tamaCall.type;
+        if (tp === 'clean') cleanAllPoops();
+        else if (tp === 'lights') toggleLightsOut();
+        else if (tp === 'guess') openGuessModal();
+        else doCareAction(tp);
+      });
+    }
+
+    function setTamaSel(idx) {
+      runtime.tamaSelIdx = (idx + TAMA_ICONS.length) % TAMA_ICONS.length;
+      const curId = TAMA_ICONS[runtime.tamaSelIdx].id;
+      document.querySelectorAll('.tama-ico').forEach(el => {
+        el.classList.toggle('sel', el.dataset.tama === curId);
+      });
+    }
+    function execTamaIcon(id) {
+      if (id === 'feed') doCareAction('feed');
+      else if (id === 'snack') doCareAction('snack');
+      else if (id === 'clean') cleanAllPoops();
+      else if (id === 'lights') toggleLightsOut();
+      else if (id === 'guess') openGuessModal();
+      else if (id === 'letter') doCareAction('letter');
+      else if (id === 'raid') {
+        document.body.classList.remove('tama-shell-mode');
+        startQitouRaid(true);
+      } else if (id === 'call') {
+        if (runtime.tamaCall) {
+          const tp = runtime.tamaCall.type;
+          if (tp === 'clean') cleanAllPoops();
+          else if (tp === 'lights') toggleLightsOut();
+          else if (tp === 'guess') openGuessModal();
+          else doCareAction(tp);
+        } else {
+          showToast(`📣 目前沒有呼叫！累計默契值：${state.discipline || 0}`, 'gold');
+        }
+      }
+    }
+    const btnShell = document.getElementById('btnTamaShell');
+    if (btnShell) btnShell.addEventListener('click', () => {
+      AudioEngine.init();
+      AudioEngine.coin();
+      document.body.classList.toggle('tama-shell-mode');
+      setTamaSel(runtime.tamaSelIdx || 0);
+    });
+    const btnExitShell = document.getElementById('btnExitTamaShell');
+    if (btnExitShell) btnExitShell.addEventListener('click', () => {
+      document.body.classList.remove('tama-shell-mode');
+    });
+    document.querySelectorAll('.tama-ico').forEach((el) => {
+      el.addEventListener('click', () => {
+        const idx = TAMA_ICONS.findIndex(x => x.id === el.dataset.tama);
+        if (idx >= 0) setTamaSel(idx);
+        execTamaIcon(el.dataset.tama);
+      });
+    });
+    document.getElementById('btnTamaA').addEventListener('click', () => {
+      AudioEngine.init();
+      AudioEngine.tone(880, 0.04, 'square', 0.05);
+      setTamaSel((runtime.tamaSelIdx || 0) + 1);
+    });
+    document.getElementById('btnTamaB').addEventListener('click', () => {
+      AudioEngine.init();
+      AudioEngine.tone(1174, 0.06, 'square', 0.06);
+      execTamaIcon(TAMA_ICONS[runtime.tamaSelIdx || 0].id);
+    });
+    document.getElementById('btnTamaC').addEventListener('click', () => {
+      AudioEngine.init();
+      AudioEngine.tone(520, 0.05, 'triangle', 0.05);
+      if (state.lightsOff) toggleLightsOut();
+      else doCareAction('pet');
+    });
     document.getElementById('btnSummonQitou').addEventListener('click', () => startQitouRaid(true));
 
     // Clicking canvas pets Zeus (or bonks Qitou!)
@@ -5241,6 +5967,14 @@
         updateUI();
         saveState();
         return;
+      }
+      // Click Poop on floor -> Classic Wave Flush!
+      if (Array.isArray(state.poops) && state.poops.length > 0) {
+        const hitPoop = state.poops.some(p => Math.abs(cx - p.x) < 16 && Math.abs(cy - p.y) < 16);
+        if (hitPoop) {
+          cleanAllPoops();
+          return;
+        }
       }
       // Click Cloud Bed (left) -> Nap
       if (cx >= 32 && cx <= 86 && cy >= 142 && cy <= 174) {
@@ -5469,6 +6203,13 @@
     if (typeof merged.chubbyCount !== 'number') merged.chubbyCount = 0;
     if (!merged.talents || typeof merged.talents !== 'object') merged.talents = { chubby: 0, swift: 0, shield: 0, love: 0, dream: 0 };
     if (Array.isArray(merged.unlockedChapters) && !merged.unlockedChapters.includes('ch0')) merged.unlockedChapters.unshift('ch0');
+    if (!Array.isArray(merged.poops)) merged.poops = [];
+    if (typeof merged.lightsOff !== 'boolean') merged.lightsOff = false;
+    if (typeof merged.discipline !== 'number') merged.discipline = 0;
+    if (typeof merged.snackCount !== 'number') merged.snackCount = 0;
+    if (typeof merged.snacksSincePlay !== 'number') merged.snacksSincePlay = 0;
+    if (!Array.isArray(merged.unlockedForms) || merged.unlockedForms.length === 0) merged.unlockedForms = ['classic'];
+    if (!merged.activeForm) merged.activeForm = 'classic';
     return merged;
   }
 
